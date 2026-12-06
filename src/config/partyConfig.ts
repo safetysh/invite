@@ -38,6 +38,8 @@ export interface HonoreeProfile {
   imagePath: string;
   /** 이미지 대체 텍스트 */
   imageAlt: string;
+  /** 주인공 전용 하이라이트 사진 목록 (빈 배열이면 숨김) */
+  highlightPhotos?: MemoryPhoto[];
 }
 
 export interface MemoryPhoto {
@@ -115,6 +117,11 @@ export const PARTY_CONFIG: PartyConfig = {
       keywords: [],
       imagePath: './images/honoree-farewell.png',
       imageAlt: '송별 주인공 김승기 주임 미리보기 이미지',
+      highlightPhotos: [
+        { src: './images/highlights/farewell-01.jpg', alt: '김승기 주임 하이라이트 1' },
+        { src: './images/highlights/farewell-02.jpg', alt: '김승기 주임 하이라이트 2' },
+        { src: './images/highlights/farewell-03.jpg', alt: '김승기 주임 하이라이트 3' },
+      ],
     },
     {
       kind: 'birthday',

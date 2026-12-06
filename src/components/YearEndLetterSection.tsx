@@ -1,5 +1,6 @@
 import { Cake, Plane, Sparkles } from 'lucide-react';
 import type { PartyConfig } from '../config/partyConfig';
+import { HonoreeHighlightStrip } from './HonoreeHighlightStrip';
 import { HonoreePortrait } from './HonoreePortrait';
 import { MemoryGallery } from './MemoryGallery';
 
@@ -55,6 +56,7 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
 
         {config.HONOREES.map((honoree) => {
           const isFarewell = honoree.kind === 'farewell';
+          const accentVar = isFarewell ? 'var(--accent-primary)' : 'var(--accent-secondary)';
           return (
             <article
               key={honoree.kind}
@@ -76,9 +78,7 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
               <div className="p-5">
                 <p
                   className="flex items-center gap-1.5 text-[13px] font-semibold"
-                  style={{
-                    color: isFarewell ? 'var(--accent-primary)' : 'var(--accent-secondary)',
-                  }}
+                  style={{ color: accentVar }}
                 >
                   {isFarewell ? (
                     <Plane className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -119,6 +119,14 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
                       <li key={idx}>#{keyword}</li>
                     ))}
                   </ul>
+                )}
+
+                {honoree.highlightPhotos && honoree.highlightPhotos.length > 0 && (
+                  <HonoreeHighlightStrip
+                    ownerName={honoree.name}
+                    accentVar={accentVar}
+                    photos={honoree.highlightPhotos}
+                  />
                 )}
               </div>
             </article>
