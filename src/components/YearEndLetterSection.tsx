@@ -73,36 +73,48 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
               />
 
               <div className="p-5">
-                <p
-                  className="text-meta font-display flex items-center gap-1.5 font-semibold tracking-[0.02em]"
+                <div
+                  className="text-meta flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold"
                   style={{ color: accentVar }}
                 >
-                  {isFarewell ? (
-                    <Plane className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Cake className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span className="font-display inline-flex items-center gap-1.5 tracking-[0.02em]">
+                    {isFarewell ? (
+                      <Plane className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <Cake className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <span>{honoree.roleLabel}</span>
+                  </span>
+                  {honoree.subDetail.trim() && (
+                    <>
+                      <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+                        ·
+                      </span>
+                      <span
+                        className="tabular-nums font-medium"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {honoree.subDetail}
+                      </span>
+                    </>
                   )}
-                  <span>{honoree.roleLabel}</span>
-                </p>
-
-                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                  <p
-                    className="text-heading font-bold"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {honoree.name}
-                  </p>
-                  <p className="text-meta font-medium" style={{ color: 'var(--text-muted)' }}>
-                    {honoree.subDetail}
-                  </p>
                 </div>
 
                 <p
-                  className="text-body mt-3"
-                  style={{ color: 'var(--text-secondary)' }}
+                  className="text-heading mt-2 font-bold"
+                  style={{ color: 'var(--text-primary)' }}
                 >
-                  {honoree.tributeNote}
+                  {honoree.name}
                 </p>
+
+                {honoree.tributeNote.trim() && (
+                  <p
+                    className="text-body mt-3"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {honoree.tributeNote}
+                  </p>
+                )}
 
                 {honoree.keywords.length > 0 && (
                   <ul

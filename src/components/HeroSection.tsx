@@ -61,33 +61,6 @@ export function HeroSection({ config }: HeroSectionProps) {
           </p>
         </div>
 
-        {/* 일시 · 장소 에디토리얼 헤어라인 스트립 (중첩 박스 없이 정돈) */}
-        <div className="mt-6">
-          <div className="editorial-divider" aria-hidden="true" />
-          <div className="text-meta flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 py-3.5 text-center">
-            <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
-              <CalendarDays
-                className="h-4 w-4 shrink-0"
-                style={{ color: 'var(--accent-primary)' }}
-                aria-hidden="true"
-              />
-              <span style={{ color: 'var(--text-primary)' }}>{schedule.shortDate}</span>
-            </span>
-            <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
-              ·
-            </span>
-            <span className="inline-flex items-center gap-1.5 font-medium">
-              <MapPin
-                className="h-4 w-4 shrink-0"
-                style={{ color: 'var(--accent-secondary)' }}
-                aria-hidden="true"
-              />
-              <span style={{ color: 'var(--text-secondary)' }}>{config.VENUE_NAME}</span>
-            </span>
-          </div>
-          <div className="editorial-divider" aria-hidden="true" />
-        </div>
-
         {/* 시네마틱 2인 듀오 포토 스테이지 (송별 주인공 & 생일 주인공) */}
         <div className="mt-6 grid grid-cols-2 gap-3">
           {config.HONOREES.map((honoree) => {
@@ -139,6 +112,33 @@ export function HeroSection({ config }: HeroSectionProps) {
               </a>
             );
           })}
+        </div>
+
+        {/* 일시 · 장소 에디토리얼 헤어라인 스트립 (중첩 박스 없이 정돈) */}
+        <div className="mt-6">
+          <div className="editorial-divider" aria-hidden="true" />
+          <div className="text-meta flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 py-3.5 text-center">
+            <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">
+              <CalendarDays
+                className="h-4 w-4 shrink-0"
+                style={{ color: 'var(--accent-primary)' }}
+                aria-hidden="true"
+              />
+              <span style={{ color: 'var(--text-primary)' }}>{schedule.shortDate}</span>
+            </span>
+            <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+              ·
+            </span>
+            <span className="inline-flex items-center gap-1.5 font-medium">
+              <MapPin
+                className="h-4 w-4 shrink-0"
+                style={{ color: 'var(--accent-secondary)' }}
+                aria-hidden="true"
+              />
+              <span style={{ color: 'var(--text-secondary)' }}>{config.VENUE_NAME}</span>
+            </span>
+          </div>
+          <div className="editorial-divider" aria-hidden="true" />
         </div>
       </div>
     </header>
