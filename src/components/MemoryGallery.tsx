@@ -1,22 +1,31 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Camera, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { Camera, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, X } from 'lucide-react';
 import type { MemoryPhoto } from '../config/partyConfig';
 
 interface MemoryGalleryProps {
   photos: MemoryPhoto[];
 }
 
+const INITIAL_VISIBLE_COUNT = 7;
+
 /**
  * 추억이 담긴 사진 갤러리 컴포넌트입니다.
- * - 홀수 장(예: 11장)일 때 첫 번째 사진을 2열 와이드 대표 컷으로 배치해 빈 칸 없이 정돈합니다.
- * - 각 사진을 탭하면 전체 화면 라이트박스로 원본 비율 감상 및 스와이프/좌우 탐색을 지원합니다.
+ * - 기본으로 대표 1장 + 6장(총 7장)을 먼저 보여주고, 더 보기 버튼으로 전체 사진을 펼칠 수 있습니다.
+ * - 펼친 상태에서 총 개수가 짝수(예: 18장)이면 첫 번째와 마지막 사진을 와이드 컷으로 배치해 빈 칸을 없앱니다.
+ * - 어떤 사진을 탭해도 라이트박스에서 전체 사진(1 / N ~ N / N)을 스와이프·좌우 버튼으로 감상할 수 있습니다.
  */
 export function MemoryGallery({ photos }: MemoryGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [isExpanded, setIsExpanded] = useState(false);
   const touchStartX = useRef<number | null>(null);
 
   const count = photos.length;
-  const hasFeaturedFirst = count > 2 && count % 2 === 1;
+  const canCollapse = count > INITIAL_VISIBLE_COUNT;
+  const visiblePhotos = canCollapse && !isExpanded ? photos.slice(0, INITIAL_VISIBLE_COUNT) : photos;
+  const visibleCount = visiblePhotos.length;
+
+  const hasFeaturedFirst = visibleCount > 2;
+  const hasClosingWide = hasFeaturedFirst && visibleCount % 2 === 0;
 
   const closeLightbox = useCallback(() => setActiveIndex(null), []);
   const showPrev = useCallback(() => {
@@ -48,6 +57,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
   if (count === 0) return null;
 
   const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
+  const hiddenCount = count - visibleCount;
 
   return (
     <div className="mt-7">
@@ -71,10 +81,13 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
       </div>
 
       <div
-        className={`mt-3.5 grid gap-2.5 ${count === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
+        className={`mt-3.5 grid gap-2.5 ${visibleCount === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
       >
-        {photos.map((photo, idx) => {
+        {visiblePhotos.map((photo, idx) => {
           const isFeatured = hasFeaturedFirst && idx === 0;
+          const isClosing = hasClosingWide && idx === visibleCount - 1;
+          const isWide = isFeatured || isClosing;
+
           return (
             <button
               key={`${photo.src}-${idx}`}
@@ -82,7 +95,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
               onClick={() => setActiveIndex(idx)}
               aria-label={`${photo.alt} 크게 보기`}
               className={`group relative block min-h-[48px] w-full cursor-pointer overflow-hidden rounded-2xl border p-0 text-left focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                isFeatured ? 'col-span-2' : ''
+                isWide ? 'col-span-2' : ''
               }`}
               style={{
                 backgroundColor: 'var(--bg-surface)',
@@ -96,7 +109,11 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
                 loading="eager"
                 decoding="async"
                 className={`w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] ${
-                  isFeatured ? 'aspect-[4/3] object-center' : 'aspect-[4/5] object-top'
+                  isFeatured
+                    ? 'aspect-[4/3] object-center'
+                    : isClosing
+                      ? 'aspect-[16/10] object-center'
+                      : 'aspect-[4/5] object-top'
                 }`}
               />
               {photo.caption && (
@@ -111,6 +128,31 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
           );
         })}
       </div>
+
+      {canCollapse && (
+        <button
+          type="button"
+          onClick={() => setIsExpanded((prev) => !prev)}
+          className="mt-3 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors duration-200"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-strong)',
+            color: 'var(--accent-primary)',
+          }}
+        >
+          {isExpanded ? (
+            <>
+              <span>사진 접기</span>
+              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </>
+          ) : (
+            <>
+              <span>추억 사진 {hiddenCount}장 더 보기 (전체 {count}장)</span>
+              <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </>
+          )}
+        </button>
+      )}
 
       {/* 전체 화면 라이트박스 모달 */}
       {activePhoto && activeIndex !== null && (

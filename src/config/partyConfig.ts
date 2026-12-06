@@ -126,19 +126,26 @@ export const PARTY_CONFIG: PartyConfig = {
     },
   ],
 
-  // 함께 쌓은 추억 사진 (첫 번째 가로 단체 컷을 와이드 대표 사진으로 배치)
+  // 함께 쌓은 추억 사진 18장 (1번 가로 단체 컷을 오프닝 와이드로, 18번 맥주 건배 컷을 엔딩 와이드로 배치)
   MEMORY_PHOTOS: [
     { src: './images/memories/memory-11.jpg', alt: '고양향우회 추억 사진 1' },
     { src: './images/memories/memory-01.jpg', alt: '고양향우회 추억 사진 2' },
-    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 3' },
-    { src: './images/memories/memory-03.jpg', alt: '고양향우회 추억 사진 4' },
-    { src: './images/memories/memory-04.jpg', alt: '고양향우회 추억 사진 5' },
-    { src: './images/memories/memory-05.jpg', alt: '고양향우회 추억 사진 6' },
-    { src: './images/memories/memory-06.jpg', alt: '고양향우회 추억 사진 7' },
-    { src: './images/memories/memory-07.jpg', alt: '고양향우회 추억 사진 8' },
-    { src: './images/memories/memory-08.jpg', alt: '고양향우회 추억 사진 9' },
-    { src: './images/memories/memory-09.jpg', alt: '고양향우회 추억 사진 10' },
-    { src: './images/memories/memory-10.jpg', alt: '고양향우회 추억 사진 11' },
+    { src: './images/memories/memory-03.jpg', alt: '고양향우회 추억 사진 3' },
+    { src: './images/memories/memory-04.jpg', alt: '고양향우회 추억 사진 4' },
+    { src: './images/memories/memory-05.jpg', alt: '고양향우회 추억 사진 5' },
+    { src: './images/memories/memory-06.jpg', alt: '고양향우회 추억 사진 6' },
+    { src: './images/memories/memory-07.jpg', alt: '고양향우회 추억 사진 7' },
+    { src: './images/memories/memory-08.jpg', alt: '고양향우회 추억 사진 8' },
+    { src: './images/memories/memory-09.jpg', alt: '고양향우회 추억 사진 9' },
+    { src: './images/memories/memory-10.jpg', alt: '고양향우회 추억 사진 10' },
+    { src: './images/memories/memory-12.jpg', alt: '고양향우회 추억 사진 11' },
+    { src: './images/memories/memory-13.jpg', alt: '고양향우회 추억 사진 12' },
+    { src: './images/memories/memory-14.jpg', alt: '고양향우회 추억 사진 13' },
+    { src: './images/memories/memory-15.jpg', alt: '고양향우회 추억 사진 14' },
+    { src: './images/memories/memory-16.jpg', alt: '고양향우회 추억 사진 15' },
+    { src: './images/memories/memory-17.jpg', alt: '고양향우회 추억 사진 16' },
+    { src: './images/memories/memory-18.jpg', alt: '고양향우회 추억 사진 17' },
+    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 18' },
   ],
 
   TIMELINE: [
