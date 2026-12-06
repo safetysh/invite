@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PARTY_CONFIG } from './config/partyConfig';
+import { BgmPlayer } from './components/BgmPlayer';
 import { BottomActionBar } from './components/BottomActionBar';
 import { CountdownSection } from './components/CountdownSection';
 import { DetailsAndTimelineSection } from './components/DetailsAndTimelineSection';
@@ -42,6 +43,7 @@ export function App() {
       style={{ backgroundColor: 'var(--bg-backdrop)' }}
     >
       <div className="invite-shell relative mx-auto min-h-dvh w-full max-w-[430px] overflow-x-clip pb-28 md:min-h-0 md:rounded-[28px] md:border md:border-[var(--border-subtle)]">
+        <BgmPlayer bgm={PARTY_CONFIG.BGM} onToast={showToast} />
         <HeroSection config={PARTY_CONFIG} />
 
         <main>

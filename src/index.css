@@ -160,6 +160,16 @@
   }
 }
 
+@keyframes bgm-equalize {
+  0%,
+  100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 .animate-twinkle {
   animation: gentle-twinkle 3.8s ease-in-out infinite;
 }
@@ -168,9 +178,23 @@
   animation: toast-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+.bgm-bar {
+  transform-origin: bottom;
+  animation: bgm-equalize 1.05s ease-in-out infinite;
+}
+
+.bgm-bar-2 {
+  animation-delay: -0.35s;
+}
+
+.bgm-bar-3 {
+  animation-delay: -0.7s;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-twinkle,
-  .animate-toast {
+  .animate-toast,
+  .bgm-bar {
     animation: none !important;
   }
 

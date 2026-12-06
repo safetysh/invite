@@ -17,6 +17,9 @@
  * 4. 선택 항목 숨기기:
  *    - EVENT_END, VENUE_TIP, FEE_OR_GIFT_NOTE, HERO_IMAGE_PATH를 빈 문자열("")로 두면
  *      자연스럽게 숨김 또는 자동 폴백 처리됩니다.
+ * 5. 배경음악(BGM):
+ *    - public/audio/bgm.mp3 파일을 업로드하면 우측 상단 BGM 버튼과 첫 터치 자동 재생이 활성화됩니다.
+ *    - BGM.src를 빈 문자열("")로 두면 BGM 기능이 비활성화됩니다.
  */
 
 export type ThemeId = 'FESTIVE_POP' | 'WARM_EDITORIAL';
@@ -57,6 +60,19 @@ export interface TimelineItem {
   description: string;
 }
 
+export interface BgmConfig {
+  /** 배경음악 파일 경로 (빈 문자열이면 BGM 버튼 자동 숨김) */
+  src: string;
+  /** 접근성 라벨·안내용 곡 제목 (선택) */
+  title?: string;
+  /** 기본 볼륨 (0.0 ~ 1.0, 기본값 0.5) */
+  volume?: number;
+  /** 반복 재생 여부 (기본값 true) */
+  loop?: boolean;
+  /** 첫 화면 터치/클릭 시 자동 재생 시도 여부 (기본값 true) */
+  autoPlayOnFirstTouch?: boolean;
+}
+
 export interface PartyConfig {
   CURRENT_THEME: ThemeId;
   EVENT_YEAR: string;
@@ -76,6 +92,8 @@ export interface PartyConfig {
   DRESS_CODE_OR_NOTE: string;
   FEE_OR_GIFT_NOTE: string;
   HERO_IMAGE_PATH: string;
+  /** 배경음악 설정 (파일이 아직 없거나 src가 비어 있으면 자동으로 숨김 처리) */
+  BGM?: BgmConfig;
   HONOREES: [HonoreeProfile, HonoreeProfile];
   /** 함께 쌓은 추억 사진 갤러리 (빈 배열이면 자동 숨김) */
   MEMORY_PHOTOS: MemoryPhoto[];
@@ -106,6 +124,14 @@ export const PARTY_CONFIG: PartyConfig = {
   DRESS_CODE_OR_NOTE: '지참할 주류가 있다면 다들 주저말고 들고오세요 😄',
   FEE_OR_GIFT_NOTE: '',
   HERO_IMAGE_PATH: '',
+
+  BGM: {
+    src: './audio/bgm.mp3',
+    title: '배경음악',
+    volume: 0.5,
+    loop: true,
+    autoPlayOnFirstTouch: true,
+  },
 
   HONOREES: [
     {
