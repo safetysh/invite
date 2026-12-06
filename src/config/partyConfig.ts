@@ -128,7 +128,7 @@ export const PARTY_CONFIG: PartyConfig = {
     },
   ],
 
-  // 함께 쌓은 추억 사진 45장 (가로 단체·서핑 컷은 와이드 풀폭, 세로 컷은 2열 그리드 대칭 배치)
+  // 함께 쌓은 추억 사진 52장 (가로 단체·서핑·바다 컷은 와이드 풀폭, 세로 컷은 2열 그리드 대칭 배치)
   MEMORY_PHOTOS: [
     { src: './images/memories/memory-11.jpg', alt: '고양향우회 추억 사진 1', layout: 'wide' },
     { src: './images/memories/memory-01.jpg', alt: '고양향우회 추억 사진 2' },
@@ -174,7 +174,14 @@ export const PARTY_CONFIG: PartyConfig = {
     { src: './images/memories/memory-43.jpg', alt: '고양향우회 추억 사진 42' },
     { src: './images/memories/memory-44.jpg', alt: '고양향우회 추억 사진 43', layout: 'wide' },
     { src: './images/memories/memory-45.jpg', alt: '고양향우회 추억 사진 44', layout: 'wide' },
-    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 45', layout: 'wide' },
+    { src: './images/memories/memory-46.jpg', alt: '고양향우회 추억 사진 45' },
+    { src: './images/memories/memory-47.jpg', alt: '고양향우회 추억 사진 46' },
+    { src: './images/memories/memory-48.jpg', alt: '고양향우회 추억 사진 47' },
+    { src: './images/memories/memory-49.jpg', alt: '고양향우회 추억 사진 48' },
+    { src: './images/memories/memory-50.jpg', alt: '고양향우회 추억 사진 49' },
+    { src: './images/memories/memory-52.jpg', alt: '고양향우회 추억 사진 50' },
+    { src: './images/memories/memory-51.jpg', alt: '고양향우회 추억 사진 51', layout: 'wide' },
+    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 52', layout: 'wide' },
   ],
 
   TIMELINE: [
