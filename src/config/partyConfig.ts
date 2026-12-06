@@ -126,7 +126,7 @@ export const PARTY_CONFIG: PartyConfig = {
     },
   ],
 
-  // 함께 쌓은 추억 사진 18장 (1번 가로 단체 컷을 오프닝 와이드로, 18번 맥주 건배 컷을 엔딩 와이드로 배치)
+  // 함께 쌓은 추억 사진 27장 (1번 가로 단체 컷을 오프닝 와이드로 배치, 접기/펼치기 및 전체 라이트박스 지원)
   MEMORY_PHOTOS: [
     { src: './images/memories/memory-11.jpg', alt: '고양향우회 추억 사진 1' },
     { src: './images/memories/memory-01.jpg', alt: '고양향우회 추억 사진 2' },
@@ -145,7 +145,16 @@ export const PARTY_CONFIG: PartyConfig = {
     { src: './images/memories/memory-16.jpg', alt: '고양향우회 추억 사진 15' },
     { src: './images/memories/memory-17.jpg', alt: '고양향우회 추억 사진 16' },
     { src: './images/memories/memory-18.jpg', alt: '고양향우회 추억 사진 17' },
-    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 18' },
+    { src: './images/memories/memory-19.jpg', alt: '고양향우회 추억 사진 18' },
+    { src: './images/memories/memory-20.jpg', alt: '고양향우회 추억 사진 19' },
+    { src: './images/memories/memory-21.jpg', alt: '고양향우회 추억 사진 20' },
+    { src: './images/memories/memory-22.jpg', alt: '고양향우회 추억 사진 21' },
+    { src: './images/memories/memory-23.jpg', alt: '고양향우회 추억 사진 22' },
+    { src: './images/memories/memory-24.jpg', alt: '고양향우회 추억 사진 23' },
+    { src: './images/memories/memory-25.jpg', alt: '고양향우회 추억 사진 24' },
+    { src: './images/memories/memory-26.jpg', alt: '고양향우회 추억 사진 25' },
+    { src: './images/memories/memory-27.jpg', alt: '고양향우회 추억 사진 26' },
+    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 27' },
   ],
 
   TIMELINE: [
