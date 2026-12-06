@@ -31,9 +31,9 @@ export function BottomActionBar({ config, onToast }: BottomActionBarProps) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]"
+      className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md"
       style={{
-        backgroundColor: 'var(--bg-page)',
+        backgroundColor: 'var(--bar-bg)',
         borderColor: 'var(--border-subtle)',
       }}
     >
@@ -41,7 +41,7 @@ export function BottomActionBar({ config, onToast }: BottomActionBarProps) {
         <button
           type="button"
           onClick={handleSaveCalendar}
-          className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-[15px] font-semibold transition-colors duration-200"
+          className="text-body ease-editorial flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 font-semibold transition-colors duration-200 hover:opacity-90"
           style={{
             backgroundColor: 'var(--bg-surface)',
             borderColor: 'var(--border-strong)',
@@ -55,7 +55,7 @@ export function BottomActionBar({ config, onToast }: BottomActionBarProps) {
         <button
           type="button"
           onClick={handleShareLink}
-          className="flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 text-[15px] font-bold transition-colors duration-200"
+          className="text-body ease-editorial flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 font-bold transition-colors duration-200 hover:opacity-95"
           style={{
             backgroundColor: 'var(--accent-primary)',
             color: 'var(--accent-on-primary)',

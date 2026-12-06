@@ -44,53 +44,45 @@ export function DetailsAndTimelineSection({ config }: DetailsAndTimelineSectionP
 
   return (
     <section
-      className="border-t px-5 py-9"
+      className="border-t px-5 py-10"
       style={{ borderColor: 'var(--border-subtle)' }}
       aria-labelledby="details-heading"
     >
       <h2
         id="details-heading"
-        className="text-[20px] leading-[1.35] font-bold tracking-[-0.02em]"
+        className="text-heading font-bold"
         style={{ color: 'var(--text-primary)' }}
       >
         파티 안내 &amp; 타임라인
       </h2>
 
-      {/* 행사 기본 정보 카드 */}
+      {/* 중첩 아이콘 박스 제거: 깔끔한 1px 디바이더 에디토리얼 명세 리스트 */}
       <dl
-        className="mt-4 divide-y rounded-2xl border"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-        }}
+        className="mt-5 divide-y border-y"
+        style={{ borderColor: 'var(--border-subtle)' }}
       >
         {infoRows.map((row) => {
           const Icon = row.icon;
           return (
             <div
               key={row.label}
-              className="flex items-start gap-3.5 px-4 py-4"
+              className="flex items-start gap-3.5 py-4"
               style={{ borderColor: 'var(--border-subtle)' }}
             >
-              <div
-                className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                style={{ backgroundColor: 'var(--accent-gold-soft)' }}
-              >
-                <Icon
-                  className="h-4 w-4"
-                  style={{ color: 'var(--accent-primary)' }}
-                  aria-hidden="true"
-                />
-              </div>
+              <Icon
+                className="mt-1 h-4 w-4 shrink-0"
+                style={{ color: 'var(--accent-primary)' }}
+                aria-hidden="true"
+              />
               <div className="min-w-0 flex-1">
                 <dt
-                  className="text-[13px] font-semibold"
+                  className="text-meta font-semibold"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   {row.label}
                 </dt>
                 <dd
-                  className="mt-1 text-[15px] leading-[1.55] font-medium"
+                  className="text-body mt-1 font-medium"
                   style={{ color: 'var(--text-primary)' }}
                 >
                   {row.value}
@@ -101,57 +93,53 @@ export function DetailsAndTimelineSection({ config }: DetailsAndTimelineSectionP
         })}
       </dl>
 
-      {/* 3단계 파티 진행 타임라인 */}
+      {/* 연결된 세로 골드 레일 타임라인 (카드 케이지·캡슐 배지 제거) */}
       {config.TIMELINE.length > 0 && (
-        <div className="mt-7">
+        <div className="mt-9">
           <h3
-            className="text-[17px] font-bold tracking-[-0.015em]"
+            className="text-heading font-bold"
             style={{ color: 'var(--text-primary)' }}
           >
             진행 순서
           </h3>
 
-          <ol className="relative mt-4 space-y-4">
+          <ol className="relative mt-5 space-y-6 pl-6">
+            <span
+              className="pointer-events-none absolute top-2 bottom-2 left-[5px] w-px"
+              style={{ backgroundColor: 'var(--border-strong)' }}
+              aria-hidden="true"
+            />
             {config.TIMELINE.map((step, index) => (
-              <li
-                key={`${step.part}-${index}`}
-                className="relative flex gap-3.5 rounded-2xl border p-4"
-                style={{
-                  backgroundColor: 'var(--bg-surface)',
-                  borderColor: 'var(--border-subtle)',
-                }}
-              >
-                <div className="flex shrink-0 flex-col items-center">
+              <li key={`${step.part}-${index}`} className="relative">
+                <span
+                  className="absolute top-1.5 -left-6 h-3 w-3 rounded-full border-2"
+                  style={{
+                    backgroundColor: 'var(--bg-page)',
+                    borderColor: 'var(--accent-primary)',
+                  }}
+                  aria-hidden="true"
+                />
+                <div className="text-meta flex items-baseline gap-2.5 tabular-nums">
                   <span
-                    className="flex h-8 min-w-[44px] items-center justify-center rounded-lg px-2 text-[13px] font-bold"
-                    style={{
-                      backgroundColor: 'var(--accent-primary)',
-                      color: 'var(--accent-on-primary)',
-                    }}
+                    className="font-bold"
+                    style={{ color: 'var(--accent-primary)' }}
                   >
                     {step.part}
                   </span>
+                  <span style={{ color: 'var(--text-muted)' }}>{step.timeRange}</span>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p
-                    className="text-[13px] font-semibold tabular-nums"
-                    style={{ color: 'var(--accent-primary)' }}
-                  >
-                    {step.timeRange}
-                  </p>
-                  <p
-                    className="mt-0.5 text-[16px] font-bold"
-                    style={{ color: 'var(--text-primary)' }}
-                  >
-                    {step.title}
-                  </p>
-                  <p
-                    className="mt-1 text-[15px] leading-[1.55]"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    {step.description}
-                  </p>
-                </div>
+                <p
+                  className="text-body mt-1 font-bold"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {step.title}
+                </p>
+                <p
+                  className="text-body mt-0.5"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  {step.description}
+                </p>
               </li>
             ))}
           </ol>

@@ -11,44 +11,41 @@ interface YearEndLetterSectionProps {
 export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
   return (
     <section
-      className="border-t px-5 py-9"
+      className="border-t px-5 py-10"
       style={{ borderColor: 'var(--border-subtle)' }}
       aria-labelledby="letter-heading"
     >
       <h2
         id="letter-heading"
-        className="text-[20px] leading-[1.35] font-bold tracking-[-0.02em]"
+        className="text-heading font-bold"
         style={{ color: 'var(--text-primary)' }}
       >
         한 해를 마무리하는 초대장
       </h2>
 
-      {/* 연말 편지 본문 */}
+      {/* 에디토리얼 편지 시트 (중첩 박스 대신 좌측 골드 액센트 라인으로 여백 강조) */}
       <div
-        className="mt-4 rounded-2xl border p-5"
-        style={{
-          backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
-        }}
+        className="mt-5 border-l-2 py-1 pl-4"
+        style={{ borderColor: 'var(--accent-primary)' }}
       >
         <p
-          className="whitespace-pre-line text-[15px] leading-[1.75]"
+          className="text-body whitespace-pre-line"
           style={{ color: 'var(--text-primary)' }}
         >
           {config.INVITATION_MESSAGE}
         </p>
         <p
-          className="mt-4 text-right text-[14px] font-semibold"
+          className="text-meta mt-4 font-semibold"
           style={{ color: 'var(--accent-primary)' }}
         >
-          — {config.HOST_NAME}
+          {config.HOST_NAME} 올림
         </p>
       </div>
 
-      {/* 두 주인공 스포트라이트 (멀리 떠나는 송별 주인공 & 생일 주인공) */}
-      <div className="mt-7 space-y-4">
+      {/* 두 주인공 스포트라이트 */}
+      <div className="mt-10 space-y-5">
         <h3
-          className="text-[17px] font-bold tracking-[-0.015em]"
+          className="text-heading font-bold"
           style={{ color: 'var(--text-primary)' }}
         >
           함께 축하하고 응원할 두 사람
@@ -77,7 +74,7 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
 
               <div className="p-5">
                 <p
-                  className="flex items-center gap-1.5 text-[13px] font-semibold"
+                  className="text-meta font-display flex items-center gap-1.5 font-semibold tracking-[0.02em]"
                   style={{ color: accentVar }}
                 >
                   {isFarewell ? (
@@ -87,21 +84,21 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
                   )}
                   <span>{honoree.roleLabel}</span>
                 </p>
-                <p
-                  className="mt-1.5 text-[17px] font-bold"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {honoree.name}
-                </p>
-                <p
-                  className="mt-0.5 text-[14px]"
-                  style={{ color: 'var(--text-muted)' }}
-                >
-                  {honoree.subDetail}
-                </p>
+
+                <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <p
+                    className="text-heading font-bold"
+                    style={{ color: 'var(--text-primary)' }}
+                  >
+                    {honoree.name}
+                  </p>
+                  <p className="text-meta font-medium" style={{ color: 'var(--text-muted)' }}>
+                    {honoree.subDetail}
+                  </p>
+                </div>
 
                 <p
-                  className="mt-3.5 text-[15px] leading-[1.65]"
+                  className="text-body mt-3"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   {honoree.tributeNote}
@@ -109,7 +106,7 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
 
                 {honoree.keywords.length > 0 && (
                   <ul
-                    className="mt-3.5 flex flex-wrap gap-x-3 gap-y-1.5 border-t pt-3 text-[14px] font-medium"
+                    className="text-meta mt-3.5 flex flex-wrap gap-x-3 gap-y-1.5 border-t pt-3 font-medium"
                     style={{
                       borderColor: 'var(--border-subtle)',
                       color: 'var(--text-primary)',
@@ -134,12 +131,12 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
         })}
       </div>
 
-      {/* 추억이 담긴 사진 갤러리 (라이트박스 크게 보기 지원) */}
+      {/* 추억이 담긴 사진 갤러리 */}
       <MemoryGallery photos={config.MEMORY_PHOTOS} />
 
       {/* 올해의 하이라이트 */}
       {config.YEAR_HIGHLIGHTS.length > 0 && (
-        <div className="mt-7">
+        <div className="mt-10">
           <div className="flex items-center gap-2">
             <Sparkles
               className="h-4 w-4 shrink-0"
@@ -147,26 +144,28 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
               aria-hidden="true"
             />
             <h3
-              className="text-[17px] font-bold tracking-[-0.015em]"
+              className="text-heading font-bold"
               style={{ color: 'var(--text-primary)' }}
             >
               {config.EVENT_YEAR} 올해의 하이라이트
             </h3>
           </div>
 
-          <ul className="mt-3.5 space-y-2.5">
+          <ul
+            className="mt-3.5 divide-y border-y"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
             {config.YEAR_HIGHLIGHTS.map((item, idx) => (
               <li
                 key={idx}
-                className="flex items-center gap-3 rounded-xl border px-4 py-3 text-[15px] font-medium"
+                className="text-body flex items-center gap-3 py-3 font-medium"
                 style={{
-                  backgroundColor: 'var(--bg-surface)',
                   borderColor: 'var(--border-subtle)',
                   color: 'var(--text-primary)',
                 }}
               >
                 <span
-                  className="h-2 w-2 shrink-0 rounded-full"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{
                     backgroundColor:
                       idx % 2 === 0 ? 'var(--accent-primary)' : 'var(--accent-secondary)',

@@ -26,20 +26,20 @@ export function DirectionsSection({ config, onToast }: DirectionsSectionProps) {
 
   return (
     <section
-      className="border-t px-5 py-9"
+      className="border-t px-5 py-10"
       style={{ borderColor: 'var(--border-subtle)' }}
       aria-labelledby="directions-heading"
     >
       <h2
         id="directions-heading"
-        className="text-[20px] leading-[1.35] font-bold tracking-[-0.02em]"
+        className="text-heading font-bold"
         style={{ color: 'var(--text-primary)' }}
       >
         오시는 길
       </h2>
 
       <div
-        className="mt-4 rounded-2xl border p-5"
+        className="mt-5 rounded-2xl border p-5"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
@@ -53,20 +53,20 @@ export function DirectionsSection({ config, onToast }: DirectionsSectionProps) {
           />
           <div className="min-w-0 flex-1">
             <p
-              className="text-[17px] font-bold"
+              className="text-body font-bold"
               style={{ color: 'var(--text-primary)' }}
             >
               {config.VENUE_NAME}
             </p>
             <p
-              className="mt-1 text-[15px] leading-[1.55]"
+              className="text-body mt-0.5"
               style={{ color: 'var(--text-secondary)' }}
             >
               {config.VENUE_ADDRESS}
             </p>
             {config.VENUE_TIP.trim() && (
               <p
-                className="mt-2.5 flex items-start gap-1.5 text-[14px] leading-[1.55]"
+                className="text-meta mt-2.5 flex items-start gap-1.5"
                 style={{ color: 'var(--text-muted)' }}
               >
                 <Navigation className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -76,13 +76,13 @@ export function DirectionsSection({ config, onToast }: DirectionsSectionProps) {
           </div>
         </div>
 
-        {/* 외부 API 키 없는 네이버 지도 / 카카오맵 검색 링크 */}
+        {/* 외부 API 키 없는 네이버 지도 / 카카오맵 링크 */}
         <div className="mt-5 grid grid-cols-2 gap-2.5">
           <a
             href={naverMapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border px-3 text-[15px] font-semibold transition-colors duration-200"
+            className="text-body ease-editorial flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border px-3 font-semibold transition-colors duration-200 hover:opacity-90"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-strong)',
@@ -97,7 +97,7 @@ export function DirectionsSection({ config, onToast }: DirectionsSectionProps) {
             href={kakaoMapUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border px-3 text-[15px] font-semibold transition-colors duration-200"
+            className="text-body ease-editorial flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl border px-3 font-semibold transition-colors duration-200 hover:opacity-90"
             style={{
               backgroundColor: 'var(--bg-elevated)',
               borderColor: 'var(--border-strong)',
@@ -113,7 +113,7 @@ export function DirectionsSection({ config, onToast }: DirectionsSectionProps) {
         <button
           type="button"
           onClick={handleCopyAddress}
-          className="mt-2.5 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 text-[15px] font-semibold transition-colors duration-200"
+          className="text-body ease-editorial mt-2.5 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border px-4 font-semibold transition-colors duration-200 hover:opacity-90"
           style={{
             backgroundColor: 'var(--accent-gold-soft)',
             borderColor: 'var(--border-strong)',

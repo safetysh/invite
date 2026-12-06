@@ -77,15 +77,15 @@ export function HonoreeHighlightStrip({
       className="mt-4 border-t pt-4"
       style={{ borderColor: 'var(--border-subtle)' }}
     >
-      <div className="mb-2.5 flex items-center justify-between gap-2">
+      <div className="mb-3 flex items-center justify-between gap-2">
         <p
-          className="flex items-center gap-1.5 text-[13px] font-semibold"
+          className="text-meta flex items-center gap-1.5 font-semibold"
           style={{ color: accentVar }}
         >
           <Sparkles className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>{ownerName} 하이라이트</span>
         </p>
-        <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
+        <span className="text-meta" style={{ color: 'var(--text-muted)' }}>
           눌러서 크게 보기
         </span>
       </div>
@@ -120,7 +120,7 @@ export function HonoreeHighlightStrip({
           aria-modal="true"
           aria-label={`${ownerName} 하이라이트 사진 크게 보기`}
           className="fixed inset-0 z-50 flex flex-col text-[#f8f4ec]"
-          style={{ backgroundColor: 'rgba(6, 9, 18, 0.96)' }}
+          style={{ backgroundColor: '#060912' }}
           onClick={closeLightbox}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;

@@ -29,14 +29,14 @@ export function CountdownSection({ config }: CountdownSectionProps) {
 
   return (
     <section
-      className="border-t px-5 py-9"
+      className="border-t px-5 py-10"
       style={{ borderColor: 'var(--border-subtle)' }}
       aria-labelledby="countdown-heading"
     >
       <div className="flex items-center justify-between gap-2">
         <h2
           id="countdown-heading"
-          className="text-[20px] leading-[1.35] font-bold tracking-[-0.02em]"
+          className="text-heading font-bold"
           style={{ color: 'var(--text-primary)' }}
         >
           만남까지 남은 시간
@@ -48,12 +48,13 @@ export function CountdownSection({ config }: CountdownSectionProps) {
         />
       </div>
 
-      <p className="mt-1.5 text-[14px]" style={{ color: 'var(--text-muted)' }}>
+      <p className="text-meta mt-1.5 tabular-nums" style={{ color: 'var(--text-muted)' }}>
         {schedule.fullSchedule}
       </p>
 
+      {/* 중첩 박스 없는 단일 에디토리얼 타이포 스테이지 (1px 수직 헤어라인 구분) */}
       <div
-        className="mt-4 rounded-2xl border p-5"
+        className="mt-5 rounded-2xl border px-3 py-6"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',
@@ -61,21 +62,24 @@ export function CountdownSection({ config }: CountdownSectionProps) {
         aria-live="off"
       >
         {state.status === 'countdown' && (
-          <div className="grid grid-cols-4 gap-2 text-center">
+          <div
+            className="grid grid-cols-4 divide-x text-center"
+            style={{ borderColor: 'var(--border-subtle)' }}
+          >
             {units.map((unit) => (
               <div
                 key={unit.label}
-                className="rounded-xl px-2 py-3.5"
-                style={{ backgroundColor: 'var(--bg-elevated)' }}
+                className="px-1 py-1"
+                style={{ borderColor: 'var(--border-subtle)' }}
               >
                 <div
-                  className="text-[26px] leading-none font-bold tabular-nums"
+                  className="font-display text-[30px] leading-none font-bold tabular-nums"
                   style={{ color: 'var(--accent-primary)' }}
                 >
                   {unit.value}
                 </div>
                 <div
-                  className="mt-2 text-[13px] font-medium"
+                  className="text-meta mt-2.5 font-medium"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   {unit.label}
@@ -86,15 +90,15 @@ export function CountdownSection({ config }: CountdownSectionProps) {
         )}
 
         {state.status === 'today_soon' && (
-          <div className="py-3 text-center">
+          <div className="px-3 py-2 text-center">
             <p
-              className="text-[19px] font-bold"
+              className="text-heading font-bold"
               style={{ color: 'var(--accent-primary)' }}
             >
               오늘이 바로 그날! 곧 만나요
             </p>
             <p
-              className="mt-1.5 text-[15px]"
+              className="text-body mt-2"
               style={{ color: 'var(--text-secondary)' }}
             >
               두 손은 가볍게, 반가운 마음으로 조심히 오세요.
@@ -103,15 +107,15 @@ export function CountdownSection({ config }: CountdownSectionProps) {
         )}
 
         {state.status === 'ended' && (
-          <div className="py-3 text-center">
+          <div className="px-3 py-2 text-center">
             <p
-              className="text-[18px] font-bold"
+              className="text-heading font-bold"
               style={{ color: 'var(--accent-primary)' }}
             >
               함께해 주셔서 감사합니다. 새해 복 많이 받으세요!
             </p>
             <p
-              className="mt-1.5 text-[15px]"
+              className="text-body mt-2"
               style={{ color: 'var(--text-secondary)' }}
             >
               함께 나눈 응원과 축하가 오래도록 따뜻하게 남길 바랍니다.
@@ -120,15 +124,15 @@ export function CountdownSection({ config }: CountdownSectionProps) {
         )}
 
         {state.status === 'invalid' && (
-          <div className="py-3 text-center">
+          <div className="px-3 py-2 text-center">
             <p
-              className="text-[18px] font-bold"
+              className="text-heading font-bold"
               style={{ color: 'var(--accent-primary)' }}
             >
               일정 확인 중
             </p>
             <p
-              className="mt-1.5 text-[15px]"
+              className="text-body mt-2"
               style={{ color: 'var(--text-secondary)' }}
             >
               정확한 모임 일시가 확정되는 대로 카운트다운이 시작됩니다.

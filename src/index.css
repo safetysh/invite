@@ -2,44 +2,55 @@
 
 :root,
 [data-theme="FESTIVE_POP"] {
-  --bg-backdrop: #090d1a;
-  --bg-page: #0e1324;
-  --bg-surface: #171e36;
-  --bg-surface-alt: #271525;
-  --bg-elevated: #1e2745;
-  --border-subtle: rgba(229, 193, 123, 0.24);
-  --border-strong: rgba(229, 193, 123, 0.48);
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+    Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+  --font-display: 'Playfair Display', 'Pretendard Variable', Georgia, serif;
+
+  /* 3-Size Body Scale Discipline (히어로 H1 및 카운트다운 대형 숫자 제외) */
+  --text-heading: 1.25rem;   /* 20px */
+  --text-body: 0.96875rem;   /* 15.5px */
+  --text-sm: 0.84375rem;     /* 13.5px */
+
+  --bg-backdrop: #070a14;
+  --bg-page: #0c1120;
+  --bg-surface: #131a30;
+  --bg-surface-alt: #1f1323;
+  --bg-elevated: #1a2340;
+  --bar-bg: rgba(12, 17, 32, 0.88);
+  --border-subtle: rgba(229, 193, 123, 0.2);
+  --border-strong: rgba(229, 193, 123, 0.45);
 
   --text-primary: #f8f4ec;
-  --text-secondary: #d5cfc4;
-  --text-muted: #b5afa4;
+  --text-secondary: #d7d0c4;
+  --text-muted: #b3aca0;
 
-  --accent-primary: #e5c17b;
-  --accent-primary-hover: #f0d08f;
-  --accent-on-primary: #0e1324;
-  --accent-secondary: #d46a84;
-  --accent-secondary-soft: rgba(212, 106, 132, 0.16);
-  --accent-gold-soft: rgba(229, 193, 123, 0.14);
+  --accent-primary: #e7c582;
+  --accent-primary-hover: #f2d599;
+  --accent-on-primary: #0c1120;
+  --accent-secondary: #df7790;
+  --accent-secondary-soft: rgba(223, 119, 144, 0.16);
+  --accent-gold-soft: rgba(231, 197, 130, 0.12);
 
   --toast-bg: #f8f4ec;
-  --toast-text: #0e1324;
-  --frame-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
-  --hero-glow-1: rgba(139, 38, 70, 0.42);
-  --hero-glow-2: rgba(229, 193, 123, 0.18);
+  --toast-text: #0c1120;
+  --frame-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+  --hero-glow-1: rgba(145, 39, 73, 0.42);
+  --hero-glow-2: rgba(231, 197, 130, 0.18);
 }
 
 [data-theme="WARM_EDITORIAL"] {
-  --bg-backdrop: #ebe3d5;
+  --bg-backdrop: #eae2d4;
   --bg-page: #fbf8f1;
   --bg-surface: #ffffff;
-  --bg-surface-alt: #f3ece0;
-  --bg-elevated: #f6f0e4;
+  --bg-surface-alt: #f4ede1;
+  --bg-elevated: #f5efe3;
+  --bar-bg: rgba(251, 248, 241, 0.9);
   --border-subtle: rgba(24, 41, 35, 0.14);
   --border-strong: rgba(26, 77, 62, 0.36);
 
   --text-primary: #182923;
-  --text-secondary: #3a4a44;
-  --text-muted: #52615b;
+  --text-secondary: #394a44;
+  --text-muted: #50605a;
 
   --accent-primary: #1a4d3e;
   --accent-primary-hover: #133c30;
@@ -57,8 +68,7 @@
 
 @layer base {
   html {
-    font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
-      Roboto, 'Helvetica Neue', 'Segoe UI', 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+    font-family: var(--font-sans);
     font-size: 16px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -69,11 +79,31 @@
     margin: 0;
     background-color: var(--bg-backdrop);
     color: var(--text-primary);
-    font-size: 15px;
+    font-size: var(--text-body);
     line-height: 1.65;
     overflow-x: clip;
     word-break: keep-all;
   }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.text-heading {
+  font-size: var(--text-heading);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+}
+
+.text-body {
+  font-size: var(--text-body);
+  line-height: 1.68;
+}
+
+.text-meta {
+  font-size: var(--text-sm);
+  line-height: 1.45;
 }
 
 .invite-shell {
@@ -84,18 +114,33 @@
 
 .hero-atmosphere {
   background-image:
-    radial-gradient(circle at 86% 12%, var(--hero-glow-1), transparent 52%),
-    radial-gradient(circle at 14% 24%, var(--hero-glow-2), transparent 48%);
+    radial-gradient(ellipse 80% 45% at 88% 4%, var(--hero-glow-1), transparent 62%),
+    radial-gradient(ellipse 75% 42% at 12% 16%, var(--hero-glow-2), transparent 58%);
+}
+
+.editorial-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-strong) 22%,
+    var(--border-strong) 78%,
+    transparent 100%
+  );
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+.ease-editorial {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes gentle-twinkle {
   0%,
   100% {
-    opacity: 0.45;
+    opacity: 0.48;
     transform: scale(0.94);
   }
   50% {

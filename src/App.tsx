@@ -52,7 +52,7 @@ export function App() {
         </main>
 
         <footer
-          className="border-t px-5 py-7 text-center text-[13px]"
+          className="text-meta border-t px-5 py-8 text-center"
           style={{
             borderColor: 'var(--border-subtle)',
             color: 'var(--text-muted)',
@@ -61,7 +61,7 @@ export function App() {
           <p className="font-semibold" style={{ color: 'var(--text-secondary)' }}>
             {PARTY_CONFIG.HOST_NAME}
           </p>
-          <p className="mt-1">
+          <p className="font-display mt-1 tracking-[0.04em]">
             {PARTY_CONFIG.EVENT_YEAR} Year-End · Farewell &amp; Birthday Night
           </p>
         </footer>
@@ -73,7 +73,7 @@ export function App() {
           <div
             role="status"
             aria-live="polite"
-            className="animate-toast fixed inset-x-0 bottom-[86px] z-40 mx-auto w-[calc(100%-32px)] max-w-[398px] rounded-xl px-4 py-3 text-center text-[14px] font-semibold shadow-lg"
+            className="animate-toast text-meta fixed inset-x-0 bottom-[86px] z-40 mx-auto w-[calc(100%-32px)] max-w-[398px] rounded-xl px-4 py-3 text-center font-semibold shadow-lg"
             style={{
               backgroundColor: 'var(--toast-bg)',
               color: 'var(--toast-text)',

@@ -132,7 +132,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
   const nextStepCount = Math.min(LOAD_MORE_STEP, remainingCount);
 
   return (
-    <div className="mt-7">
+    <div className="mt-10">
       <div className="flex items-baseline justify-between gap-2">
         <div className="flex items-center gap-2">
           <Camera
@@ -141,19 +141,19 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
             aria-hidden="true"
           />
           <h3
-            className="text-[17px] font-bold tracking-[-0.015em]"
+            className="text-heading font-bold"
             style={{ color: 'var(--text-primary)' }}
           >
             함께 쌓은 추억
           </h3>
         </div>
-        <span className="text-[13px] tabular-nums" style={{ color: 'var(--text-muted)' }}>
-          사진 {count}장 · 눌러서 크게 보기
+        <span className="text-meta tabular-nums" style={{ color: 'var(--text-muted)' }}>
+          {count}장 · 크게 보기
         </span>
       </div>
 
       <div
-        className={`mt-3.5 grid gap-2.5 ${visibleCount === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
+        className={`mt-4 grid gap-2.5 ${visibleCount === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
       >
         {visiblePhotos.map((photo, idx) => {
           const isWide = visibleSpans[idx];
@@ -179,7 +179,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
                 alt={photo.alt}
                 loading="eager"
                 decoding="async"
-                className={`w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] ${
+                className={`ease-editorial w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] ${
                   isLandscapeWide
                     ? 'max-h-[320px] object-center'
                     : isWide
@@ -189,7 +189,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
               />
               {photo.caption && (
                 <span
-                  className="block px-3 py-2 text-[13px] leading-[1.4]"
+                  className="text-meta block px-3 py-2"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   {photo.caption}
@@ -201,12 +201,12 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
       </div>
 
       {(remainingCount > 0 || isExpanded) && (
-        <div className="mt-3 flex gap-2.5">
+        <div className="mt-3.5 flex gap-2.5">
           {remainingCount > 0 && (
             <button
               type="button"
               onClick={() => setVisibleLimit((prev) => Math.min(count, prev + LOAD_MORE_STEP))}
-              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors duration-200"
+              className="text-body ease-editorial flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 font-semibold transition-colors duration-200 hover:opacity-90"
               style={{
                 backgroundColor: 'var(--bg-surface)',
                 borderColor: 'var(--border-strong)',
@@ -224,7 +224,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
             <button
               type="button"
               onClick={() => setVisibleLimit(INITIAL_VISIBLE_COUNT)}
-              className={`flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors duration-200 ${
+              className={`text-body ease-editorial flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 font-semibold transition-colors duration-200 hover:opacity-90 ${
                 remainingCount === 0 ? 'flex-1' : 'shrink-0'
               }`}
               style={{
@@ -247,7 +247,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
           aria-modal="true"
           aria-label="추억 사진 크게 보기"
           className="fixed inset-0 z-50 flex flex-col text-[#f8f4ec]"
-          style={{ backgroundColor: 'rgba(6, 9, 18, 0.96)' }}
+          style={{ backgroundColor: '#060912' }}
           onClick={closeLightbox}
           onTouchStart={(e) => {
             touchStartX.current = e.touches[0]?.clientX ?? null;
