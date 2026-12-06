@@ -132,6 +132,11 @@ export const PARTY_CONFIG: PartyConfig = {
       keywords: [],
       imagePath: './images/honoree-birthday.png',
       imageAlt: '생일 주인공 이상윤 과장 미리보기 이미지',
+      highlightPhotos: [
+        { src: './images/highlights/birthday-01.jpg', alt: '이상윤 과장 하이라이트 1' },
+        { src: './images/highlights/birthday-02.jpg', alt: '이상윤 과장 하이라이트 2' },
+        { src: './images/highlights/birthday-03.jpg', alt: '이상윤 과장 하이라이트 3' },
+      ],
     },
   ],
 
