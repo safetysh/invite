@@ -71,6 +71,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const [visibleLimit, setVisibleLimit] = useState<number>(INITIAL_VISIBLE_COUNT);
   const touchStartX = useRef<number | null>(null);
+  const justSwipedRef = useRef(false);
 
   const count = photos.length;
   const alignedCount = getAlignedVisibleCount(photos, visibleLimit);
@@ -87,6 +88,24 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
   const showNext = useCallback(() => {
     setActiveIndex((prev) => (prev === null ? null : (prev + 1) % count));
   }, [count]);
+
+  const handleStageClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      e.stopPropagation();
+      if (justSwipedRef.current) {
+        justSwipedRef.current = false;
+        return;
+      }
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      if (clickX < rect.width / 2) {
+        showPrev();
+      } else {
+        showNext();
+      }
+    },
+    [showPrev, showNext],
+  );
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -238,8 +257,13 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
             const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
             const delta = endX - touchStartX.current;
             touchStartX.current = null;
-            if (delta > 45) showPrev();
-            if (delta < -45) showNext();
+            if (delta > 45) {
+              justSwipedRef.current = true;
+              showPrev();
+            } else if (delta < -45) {
+              justSwipedRef.current = true;
+              showNext();
+            }
           }}
         >
           {/* 상단 바 */}
@@ -260,14 +284,16 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
             </button>
           </div>
 
-          {/* 중앙 원본 비율 이미지 */}
+          {/* 중앙 원본 비율 이미지 (좌·우 여백 및 영역 클릭으로 이전/다음 이동) */}
           <div
-            className="relative flex flex-1 items-center justify-center overflow-hidden px-3 pb-4"
-            onClick={(e) => e.stopPropagation()}
+            className="relative flex flex-1 cursor-pointer select-none items-center justify-center overflow-hidden px-3 pb-4"
+            onClick={handleStageClick}
+            title="왼쪽 클릭: 이전 사진 / 오른쪽 클릭: 다음 사진"
           >
             <img
               src={activePhoto.src}
               alt={activePhoto.alt}
+              draggable={false}
               className="max-h-[76dvh] max-w-full rounded-xl object-contain"
             />
           </div>

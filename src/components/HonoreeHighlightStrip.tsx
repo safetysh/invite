@@ -19,6 +19,7 @@ export function HonoreeHighlightStrip({
 }: HonoreeHighlightStripProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
   const touchStartX = useRef<number | null>(null);
+  const justSwipedRef = useRef(false);
   const count = photos.length;
 
   const closeLightbox = useCallback(() => setActiveIndex(null), []);
@@ -28,6 +29,25 @@ export function HonoreeHighlightStrip({
   const showNext = useCallback(() => {
     setActiveIndex((prev) => (prev === null ? null : (prev + 1) % count));
   }, [count]);
+
+  const handleStageClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      e.stopPropagation();
+      if (count <= 1) return;
+      if (justSwipedRef.current) {
+        justSwipedRef.current = false;
+        return;
+      }
+      const rect = e.currentTarget.getBoundingClientRect();
+      const clickX = e.clientX - rect.left;
+      if (clickX < rect.width / 2) {
+        showPrev();
+      } else {
+        showNext();
+      }
+    },
+    [count, showPrev, showNext],
+  );
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -110,8 +130,13 @@ export function HonoreeHighlightStrip({
             const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
             const delta = endX - touchStartX.current;
             touchStartX.current = null;
-            if (delta > 45) showPrev();
-            if (delta < -45) showNext();
+            if (delta > 45) {
+              justSwipedRef.current = true;
+              showPrev();
+            } else if (delta < -45) {
+              justSwipedRef.current = true;
+              showNext();
+            }
           }}
         >
           <div
@@ -132,12 +157,16 @@ export function HonoreeHighlightStrip({
           </div>
 
           <div
-            className="relative flex flex-1 items-center justify-center overflow-hidden px-3 pb-4"
-            onClick={(e) => e.stopPropagation()}
+            className={`relative flex flex-1 select-none items-center justify-center overflow-hidden px-3 pb-4 ${
+              count > 1 ? 'cursor-pointer' : ''
+            }`}
+            onClick={handleStageClick}
+            title={count > 1 ? '왼쪽 클릭: 이전 사진 / 오른쪽 클릭: 다음 사진' : undefined}
           >
             <img
               src={activePhoto.src}
               alt={activePhoto.alt}
+              draggable={false}
               className="max-h-[76dvh] max-w-full rounded-xl object-contain"
             />
           </div>
