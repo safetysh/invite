@@ -6,23 +6,57 @@ interface MemoryGalleryProps {
   photos: MemoryPhoto[];
 }
 
-const INITIAL_VISIBLE_COUNT = 7;
+const INITIAL_VISIBLE_COUNT = 8;
 const LOAD_MORE_STEP = 20;
 
 /**
- * 2열 그리드에서 마지막 줄이 1칸만 남지 않도록 표시 개수를 자동으로 행 경계에 맞춥니다.
+ * 업로드 순서를 전혀 바꾸지 않고도 2열 그리드에 빈 칸이 생기지 않도록
+ * 각 사진의 1열/2열(풀폭) 배치 여부를 계산합니다.
+ */
+function computeSpanFlags(photos: MemoryPhoto[]): boolean[] {
+  const spans: boolean[] = [];
+  let colInRow = 0;
+
+  for (let i = 0; i < photos.length; i++) {
+    const isExplicitWide = photos[i].layout === 'wide';
+    if (isExplicitWide) {
+      spans.push(true);
+      colInRow = 0;
+      continue;
+    }
+
+    if (colInRow === 0) {
+      const nextIsWideOrEnd = i + 1 >= photos.length || photos[i + 1].layout === 'wide';
+      if (nextIsWideOrEnd) {
+        // 바로 다음이 와이드 사진이거나 마지막 사진이면 단독 1장을 풀폭으로 채워 빈 칸 제거
+        spans.push(true);
+        colInRow = 0;
+      } else {
+        spans.push(false);
+        colInRow = 1;
+      }
+    } else {
+      spans.push(false);
+      colInRow = 0;
+    }
+  }
+
+  return spans;
+}
+
+/**
+ * 2열 그리드에서 잘리는 경계에 1칸만 남지 않도록 표시 개수를 행 경계에 맞춥니다.
  */
 function getAlignedVisibleCount(photos: MemoryPhoto[], targetCount: number): number {
   const limit = Math.min(targetCount, photos.length);
+  const fullSpans = computeSpanFlags(photos);
   let colInRow = 0;
+
   for (let i = 0; i < limit; i++) {
-    if (photos[i].layout === 'wide') {
-      colInRow = 0;
-    } else {
-      colInRow = (colInRow + 1) % 2;
-    }
+    colInRow = fullSpans[i] ? 0 : (colInRow + 1) % 2;
   }
-  if (colInRow === 1 && limit < photos.length && photos[limit].layout !== 'wide') {
+
+  if (colInRow === 1 && limit < photos.length && !fullSpans[limit]) {
     return limit + 1;
   }
   return limit;
@@ -30,7 +64,7 @@ function getAlignedVisibleCount(photos: MemoryPhoto[], targetCount: number): num
 
 /**
  * 추억이 담긴 사진 갤러리 컴포넌트입니다.
- * - 초기 7장을 먼저 보여주고, 더 보기 버튼으로 20장씩 쾌적하게 펼쳐 볼 수 있습니다.
+ * - 업로드한 순서 그대로 표시하며, 초기 8장 이후 20장씩 쾌적하게 펼쳐 볼 수 있습니다.
  * - 어떤 사진을 탭해도 라이트박스에서 전체 사진(1 / N ~ N / N)을 스와이프·좌우 버튼으로 감상할 수 있습니다.
  */
 export function MemoryGallery({ photos }: MemoryGalleryProps) {
@@ -41,6 +75,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
   const count = photos.length;
   const alignedCount = getAlignedVisibleCount(photos, visibleLimit);
   const visiblePhotos = photos.slice(0, alignedCount);
+  const visibleSpans = computeSpanFlags(visiblePhotos);
   const visibleCount = visiblePhotos.length;
   const remainingCount = count - visibleCount;
   const isExpanded = visibleCount > INITIAL_VISIBLE_COUNT;
@@ -102,7 +137,8 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
         className={`mt-3.5 grid gap-2.5 ${visibleCount === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
       >
         {visiblePhotos.map((photo, idx) => {
-          const isWide = photo.layout === 'wide';
+          const isWide = visibleSpans[idx];
+          const isLandscapeWide = photo.layout === 'wide';
 
           return (
             <button
@@ -125,7 +161,11 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
                 loading="eager"
                 decoding="async"
                 className={`w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] ${
-                  isWide ? 'max-h-[320px] object-center' : 'aspect-[4/5] object-top'
+                  isLandscapeWide
+                    ? 'max-h-[320px] object-center'
+                    : isWide
+                      ? 'max-h-[380px] object-top'
+                      : 'aspect-[4/5] object-top'
                 }`}
               />
               {photo.caption && (
