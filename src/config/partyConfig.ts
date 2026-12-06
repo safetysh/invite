@@ -44,6 +44,8 @@ export interface MemoryPhoto {
   src: string;
   alt: string;
   caption?: string;
+  /** 'wide' 지정 시 2열 전체 폭(4:3)으로 표시해 가로형 단체 사진 잘림을 방지합니다. */
+  layout?: 'wide';
 }
 
 export interface TimelineItem {
@@ -126,9 +128,9 @@ export const PARTY_CONFIG: PartyConfig = {
     },
   ],
 
-  // 함께 쌓은 추억 사진 27장 (1번 가로 단체 컷을 오프닝 와이드로 배치, 접기/펼치기 및 전체 라이트박스 지원)
+  // 함께 쌓은 추억 사진 33장 (가로 단체 컷은 와이드 4:3, 세로 컷은 2열 그리드 대칭 배치)
   MEMORY_PHOTOS: [
-    { src: './images/memories/memory-11.jpg', alt: '고양향우회 추억 사진 1' },
+    { src: './images/memories/memory-11.jpg', alt: '고양향우회 추억 사진 1', layout: 'wide' },
     { src: './images/memories/memory-01.jpg', alt: '고양향우회 추억 사진 2' },
     { src: './images/memories/memory-03.jpg', alt: '고양향우회 추억 사진 3' },
     { src: './images/memories/memory-04.jpg', alt: '고양향우회 추억 사진 4' },
@@ -151,10 +153,16 @@ export const PARTY_CONFIG: PartyConfig = {
     { src: './images/memories/memory-22.jpg', alt: '고양향우회 추억 사진 21' },
     { src: './images/memories/memory-23.jpg', alt: '고양향우회 추억 사진 22' },
     { src: './images/memories/memory-24.jpg', alt: '고양향우회 추억 사진 23' },
-    { src: './images/memories/memory-25.jpg', alt: '고양향우회 추억 사진 24' },
+    { src: './images/memories/memory-25.jpg', alt: '고양향우회 추억 사진 24', layout: 'wide' },
     { src: './images/memories/memory-26.jpg', alt: '고양향우회 추억 사진 25' },
     { src: './images/memories/memory-27.jpg', alt: '고양향우회 추억 사진 26' },
-    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 27' },
+    { src: './images/memories/memory-28.jpg', alt: '고양향우회 추억 사진 27', layout: 'wide' },
+    { src: './images/memories/memory-29.jpg', alt: '고양향우회 추억 사진 28', layout: 'wide' },
+    { src: './images/memories/memory-30.jpg', alt: '고양향우회 추억 사진 29', layout: 'wide' },
+    { src: './images/memories/memory-31.jpg', alt: '고양향우회 추억 사진 30', layout: 'wide' },
+    { src: './images/memories/memory-32.jpg', alt: '고양향우회 추억 사진 31', layout: 'wide' },
+    { src: './images/memories/memory-33.jpg', alt: '고양향우회 추억 사진 32', layout: 'wide' },
+    { src: './images/memories/memory-02.jpg', alt: '고양향우회 추억 사진 33', layout: 'wide' },
   ],
 
   TIMELINE: [

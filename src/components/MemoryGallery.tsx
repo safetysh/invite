@@ -24,9 +24,6 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
   const visiblePhotos = canCollapse && !isExpanded ? photos.slice(0, INITIAL_VISIBLE_COUNT) : photos;
   const visibleCount = visiblePhotos.length;
 
-  const hasFeaturedFirst = visibleCount > 2;
-  const hasClosingWide = hasFeaturedFirst && visibleCount % 2 === 0;
-
   const closeLightbox = useCallback(() => setActiveIndex(null), []);
   const showPrev = useCallback(() => {
     setActiveIndex((prev) => (prev === null ? null : (prev - 1 + count) % count));
@@ -84,9 +81,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
         className={`mt-3.5 grid gap-2.5 ${visibleCount === 1 ? 'grid-cols-1' : 'grid-cols-2'}`}
       >
         {visiblePhotos.map((photo, idx) => {
-          const isFeatured = hasFeaturedFirst && idx === 0;
-          const isClosing = hasClosingWide && idx === visibleCount - 1;
-          const isWide = isFeatured || isClosing;
+          const isWide = photo.layout === 'wide';
 
           return (
             <button
@@ -109,11 +104,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
                 loading="eager"
                 decoding="async"
                 className={`w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] ${
-                  isFeatured
-                    ? 'aspect-[4/3] object-center'
-                    : isClosing
-                      ? 'aspect-[16/10] object-center'
-                      : 'aspect-[4/5] object-top'
+                  isWide ? 'aspect-[4/3] object-center' : 'aspect-[4/5] object-top'
                 }`}
               />
               {photo.caption && (
