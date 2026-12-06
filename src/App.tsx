@@ -13,7 +13,7 @@ export function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = PARTY_CONFIG.CURRENT_THEME;
-    document.title = `${PARTY_CONFIG.EVENT_YEAR} 연말 초대장`;
+    document.title = `${PARTY_CONFIG.EVENT_TITLE} | ${PARTY_CONFIG.HOST_NAME}`;
   }, []);
 
   const showToast = useCallback((message: string) => {

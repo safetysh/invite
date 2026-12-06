@@ -1,4 +1,4 @@
-import { Cake, Plane, Sparkles } from 'lucide-react';
+import { Cake, Camera, Plane, Sparkles } from 'lucide-react';
 import type { PartyConfig } from '../config/partyConfig';
 import { HonoreePortrait } from './HonoreePortrait';
 
@@ -30,7 +30,7 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
         }}
       >
         <p
-          className="text-[15px] leading-[1.75]"
+          className="whitespace-pre-line text-[15px] leading-[1.75]"
           style={{ color: 'var(--text-primary)' }}
         >
           {config.INVITATION_MESSAGE}
@@ -124,6 +124,59 @@ export function YearEndLetterSection({ config }: YearEndLetterSectionProps) {
           );
         })}
       </div>
+
+      {/* 추억이 담긴 사진 갤러리 (사진이 등록된 경우에만 표시) */}
+      {config.MEMORY_PHOTOS.length > 0 && (
+        <div className="mt-7">
+          <div className="flex items-center gap-2">
+            <Camera
+              className="h-4 w-4 shrink-0"
+              style={{ color: 'var(--accent-primary)' }}
+              aria-hidden="true"
+            />
+            <h3
+              className="text-[17px] font-bold tracking-[-0.015em]"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              함께 쌓은 추억
+            </h3>
+          </div>
+
+          <div
+            className={`mt-3.5 grid gap-3 ${
+              config.MEMORY_PHOTOS.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+            }`}
+          >
+            {config.MEMORY_PHOTOS.map((photo, idx) => (
+              <figure
+                key={`${photo.src}-${idx}`}
+                className="overflow-hidden rounded-2xl border"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  loading="lazy"
+                  className={`w-full object-cover ${
+                    config.MEMORY_PHOTOS.length === 1 ? 'max-h-[340px]' : 'aspect-[4/3]'
+                  }`}
+                />
+                {photo.caption && (
+                  <figcaption
+                    className="px-3.5 py-2.5 text-[14px] leading-[1.45]"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {photo.caption}
+                  </figcaption>
+                )}
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 올해의 하이라이트 */}
       {config.YEAR_HIGHLIGHTS.length > 0 && (

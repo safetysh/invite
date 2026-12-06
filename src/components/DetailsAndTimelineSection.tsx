@@ -1,4 +1,4 @@
-import { Calendar, Gift, MapPin, Shirt } from 'lucide-react';
+import { Calendar, Gift, MapPin, Wine } from 'lucide-react';
 import type { PartyConfig } from '../config/partyConfig';
 import { formatKstEventSchedule } from '../utils/dateAndCalendar';
 
@@ -25,8 +25,8 @@ export function DetailsAndTimelineSection({ config }: DetailsAndTimelineSectionP
     ...(dressNote
       ? [
           {
-            icon: Shirt,
-            label: '드레스코드 & 안내',
+            icon: Wine,
+            label: '모임 안내',
             value: dressNote,
           },
         ]

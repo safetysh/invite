@@ -11,6 +11,7 @@ export function DirectionsSection({ config, onToast }: DirectionsSectionProps) {
   const { naverMapUrl, kakaoMapUrl } = buildMapSearchLinks(
     config.VENUE_NAME,
     config.VENUE_ADDRESS,
+    config.NAVER_MAP_URL,
   );
 
   const handleCopyAddress = async () => {

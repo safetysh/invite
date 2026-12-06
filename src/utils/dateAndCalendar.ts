@@ -12,6 +12,7 @@ export interface CountdownState {
 
 const KST_PATTERN = /^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})$/;
 const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
+const DEFAULT_OPEN_END_MS = 6 * 60 * 60 * 1000;
 
 /**
  * "YYYY-MM-DD HH:mm" 문자열을 KST(+09:00) 기준 Date로 안전하게 파싱합니다.
@@ -51,10 +52,11 @@ export function parseKstDate(raw: string): Date | null {
 
 /**
  * 현재 시각(nowMs)과 행사 시작·종료 시각을 비교해 카운트다운 상태를 반환합니다.
+ * - EVENT_END가 비어 있으면 시작 후 6시간을 기본 종료 시점으로 간주합니다.
  * - 시작 3시간 전 이전: countdown
  * - 시작 3시간 전 ~ 종료 시점: today_soon ("오늘이 바로 그날! 곧 만나요")
  * - 종료 이후: ended ("함께해 주셔서 감사합니다. 새해 복 많이 받으세요!")
- * - 파싱 실패 또는 종료 <= 시작: invalid ("일정 확인 중")
+ * - 파싱 실패 또는 명시된 종료 <= 시작: invalid ("일정 확인 중")
  */
 export function getCountdownState(
   startRaw: string,
@@ -62,14 +64,18 @@ export function getCountdownState(
   nowMs: number = Date.now(),
 ): CountdownState {
   const startDate = parseKstDate(startRaw);
-  const endDate = parseKstDate(endRaw);
+  if (!startDate) {
+    return { status: 'invalid', days: 0, hours: 0, minutes: 0, seconds: 0 };
+  }
 
-  if (!startDate || !endDate || endDate.getTime() <= startDate.getTime()) {
+  const hasExplicitEnd = Boolean(endRaw && endRaw.trim());
+  const parsedEnd = hasExplicitEnd ? parseKstDate(endRaw) : null;
+  if (hasExplicitEnd && (!parsedEnd || parsedEnd.getTime() <= startDate.getTime())) {
     return { status: 'invalid', days: 0, hours: 0, minutes: 0, seconds: 0 };
   }
 
   const startMs = startDate.getTime();
-  const endMs = endDate.getTime();
+  const endMs = parsedEnd ? parsedEnd.getTime() : startMs + DEFAULT_OPEN_END_MS;
 
   if (nowMs >= endMs) {
     return { status: 'ended', days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -99,7 +105,7 @@ export function formatKstEventSchedule(startRaw: string, endRaw: string): {
   timeRange: string;
 } {
   const startDate = parseKstDate(startRaw);
-  const endDate = parseKstDate(endRaw);
+  const endDate = endRaw.trim() ? parseKstDate(endRaw) : null;
 
   if (!startDate) {
     return {
@@ -166,14 +172,19 @@ function escapeIcsText(value: string): string {
 
 /**
  * RFC 5545 호환 표준 .ics 문자열(CRLF 줄바꿈, UTC 변환)을 생성합니다.
- * 날짜가 유효하지 않으면 null을 반환합니다.
+ * EVENT_END가 비어 있으면 캘린더 등록 호환을 위해 기본 3시간 일정으로 설정합니다.
  */
 export function buildIcsContent(config: PartyConfig): string | null {
   const startDate = parseKstDate(config.EVENT_START);
-  const endDate = parseKstDate(config.EVENT_END);
-  if (!startDate || !endDate || endDate.getTime() <= startDate.getTime()) {
+  if (!startDate) return null;
+
+  const hasExplicitEnd = Boolean(config.EVENT_END && config.EVENT_END.trim());
+  const parsedEnd = hasExplicitEnd ? parseKstDate(config.EVENT_END) : null;
+  if (hasExplicitEnd && (!parsedEnd || parsedEnd.getTime() <= startDate.getTime())) {
     return null;
   }
+
+  const endDate = parsedEnd ?? new Date(startDate.getTime() + THREE_HOURS_MS);
 
   const locationParts = [config.VENUE_NAME, config.VENUE_ADDRESS]
     .map((v) => v.trim())

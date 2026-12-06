@@ -37,9 +37,14 @@ export async function copyTextWithFallback(text: string): Promise<boolean> {
 
 /**
  * VENUE_ADDRESS(미입력 시 VENUE_NAME)를 안전하게 URL 인코딩해
- * API 키 없이 동작하는 네이버 지도·카카오맵 검색 링크를 생성합니다.
+ * API 키 없이 동작하는 네이버 지도·카카오맵 링크를 생성합니다.
+ * 직접 지정된 네이버 지도 URL이 있으면 우선 사용합니다.
  */
-export function buildMapSearchLinks(venueName: string, venueAddress: string): {
+export function buildMapSearchLinks(
+  venueName: string,
+  venueAddress: string,
+  customNaverMapUrl?: string,
+): {
   query: string;
   naverMapUrl: string;
   kakaoMapUrl: string;
@@ -48,10 +53,11 @@ export function buildMapSearchLinks(venueName: string, venueAddress: string): {
   const cleanName = venueName.trim();
   const query = cleanAddress || cleanName || '서울';
   const encoded = encodeURIComponent(query);
+  const directNaver = customNaverMapUrl?.trim();
 
   return {
     query,
-    naverMapUrl: `https://map.naver.com/p/search/${encoded}`,
+    naverMapUrl: directNaver || `https://map.naver.com/p/search/${encoded}`,
     kakaoMapUrl: `https://map.kakao.com/link/search/${encoded}`,
   };
 }
