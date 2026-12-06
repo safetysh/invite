@@ -104,7 +104,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
                 loading="eager"
                 decoding="async"
                 className={`w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] ${
-                  isWide ? 'aspect-[4/3] object-center' : 'aspect-[4/5] object-top'
+                  isWide ? 'max-h-[320px] object-center' : 'aspect-[4/5] object-top'
                 }`}
               />
               {photo.caption && (
