@@ -7,22 +7,43 @@ interface MemoryGalleryProps {
 }
 
 const INITIAL_VISIBLE_COUNT = 7;
+const LOAD_MORE_STEP = 20;
+
+/**
+ * 2열 그리드에서 마지막 줄이 1칸만 남지 않도록 표시 개수를 자동으로 행 경계에 맞춥니다.
+ */
+function getAlignedVisibleCount(photos: MemoryPhoto[], targetCount: number): number {
+  const limit = Math.min(targetCount, photos.length);
+  let colInRow = 0;
+  for (let i = 0; i < limit; i++) {
+    if (photos[i].layout === 'wide') {
+      colInRow = 0;
+    } else {
+      colInRow = (colInRow + 1) % 2;
+    }
+  }
+  if (colInRow === 1 && limit < photos.length && photos[limit].layout !== 'wide') {
+    return limit + 1;
+  }
+  return limit;
+}
 
 /**
  * 추억이 담긴 사진 갤러리 컴포넌트입니다.
- * - 기본으로 대표 1장 + 6장(총 7장)을 먼저 보여주고, 더 보기 버튼으로 전체 사진을 펼칠 수 있습니다.
- * - 펼친 상태에서 총 개수가 짝수(예: 18장)이면 첫 번째와 마지막 사진을 와이드 컷으로 배치해 빈 칸을 없앱니다.
+ * - 초기 7장을 먼저 보여주고, 더 보기 버튼으로 20장씩 쾌적하게 펼쳐 볼 수 있습니다.
  * - 어떤 사진을 탭해도 라이트박스에서 전체 사진(1 / N ~ N / N)을 스와이프·좌우 버튼으로 감상할 수 있습니다.
  */
 export function MemoryGallery({ photos }: MemoryGalleryProps) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [visibleLimit, setVisibleLimit] = useState<number>(INITIAL_VISIBLE_COUNT);
   const touchStartX = useRef<number | null>(null);
 
   const count = photos.length;
-  const canCollapse = count > INITIAL_VISIBLE_COUNT;
-  const visiblePhotos = canCollapse && !isExpanded ? photos.slice(0, INITIAL_VISIBLE_COUNT) : photos;
+  const alignedCount = getAlignedVisibleCount(photos, visibleLimit);
+  const visiblePhotos = photos.slice(0, alignedCount);
   const visibleCount = visiblePhotos.length;
+  const remainingCount = count - visibleCount;
+  const isExpanded = visibleCount > INITIAL_VISIBLE_COUNT;
 
   const closeLightbox = useCallback(() => setActiveIndex(null), []);
   const showPrev = useCallback(() => {
@@ -54,7 +75,7 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
   if (count === 0) return null;
 
   const activePhoto = activeIndex !== null ? photos[activeIndex] : null;
-  const hiddenCount = count - visibleCount;
+  const nextStepCount = Math.min(LOAD_MORE_STEP, remainingCount);
 
   return (
     <div className="mt-7">
@@ -120,29 +141,44 @@ export function MemoryGallery({ photos }: MemoryGalleryProps) {
         })}
       </div>
 
-      {canCollapse && (
-        <button
-          type="button"
-          onClick={() => setIsExpanded((prev) => !prev)}
-          className="mt-3 flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors duration-200"
-          style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-strong)',
-            color: 'var(--accent-primary)',
-          }}
-        >
-          {isExpanded ? (
-            <>
-              <span>사진 접기</span>
-              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </>
-          ) : (
-            <>
-              <span>추억 사진 {hiddenCount}장 더 보기 (전체 {count}장)</span>
+      {(remainingCount > 0 || isExpanded) && (
+        <div className="mt-3 flex gap-2.5">
+          {remainingCount > 0 && (
+            <button
+              type="button"
+              onClick={() => setVisibleLimit((prev) => Math.min(count, prev + LOAD_MORE_STEP))}
+              className="flex min-h-[48px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors duration-200"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--accent-primary)',
+              }}
+            >
+              <span>
+                사진 {nextStepCount}장 더 보기 ({visibleCount}/{count})
+              </span>
               <ChevronDown className="h-4 w-4 shrink-0" aria-hidden="true" />
-            </>
+            </button>
           )}
-        </button>
+
+          {isExpanded && (
+            <button
+              type="button"
+              onClick={() => setVisibleLimit(INITIAL_VISIBLE_COUNT)}
+              className={`flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-4 text-[15px] font-semibold transition-colors duration-200 ${
+                remainingCount === 0 ? 'flex-1' : 'shrink-0'
+              }`}
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <span>접기</span>
+              <ChevronUp className="h-4 w-4 shrink-0" aria-hidden="true" />
+            </button>
+          )}
+        </div>
       )}
 
       {/* 전체 화면 라이트박스 모달 */}
