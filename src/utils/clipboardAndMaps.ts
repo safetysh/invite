@@ -74,7 +74,12 @@ export async function shareInvitationLink(
 
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     try {
-      await navigator.share({ title, text, url: currentUrl });
+      const shareData: ShareData = {
+        title,
+        ...(text.trim() ? { text: text.trim() } : {}),
+        url: currentUrl,
+      };
+      await navigator.share(shareData);
       return 'shared';
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') {

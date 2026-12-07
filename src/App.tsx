@@ -9,21 +9,54 @@ import { HeroSection } from './components/HeroSection';
 import { YearEndLetterSection } from './components/YearEndLetterSection';
 
 export function App() {
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toastText, setToastText] = useState<string>('');
+  const [toastOpen, setToastOpen] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = PARTY_CONFIG.CURRENT_THEME;
     document.title = `${PARTY_CONFIG.EVENT_TITLE} | ${PARTY_CONFIG.HOST_NAME}`;
   }, []);
 
+  // 상단 읽기 진행 헤어라인 (GPU scaleX 전용, 스크롤 리렌더 없음)
+  useEffect(() => {
+    let rafId = 0;
+
+    const updateProgress = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const doc = document.documentElement;
+      const maxScroll = Math.max(1, doc.scrollHeight - window.innerHeight);
+      const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+      bar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    };
+
+    const onScroll = () => {
+      if (rafId === 0) {
+        rafId = window.requestAnimationFrame(updateProgress);
+      }
+    };
+
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
   const showToast = useCallback((message: string) => {
-    setToastMessage(message);
+    setToastText(message);
+    setToastOpen(true);
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
+      setToastOpen(false);
       toastTimerRef.current = null;
     }, 2600);
   }, []);
@@ -39,11 +72,14 @@ export function App() {
   return (
     <div
       data-theme={PARTY_CONFIG.CURRENT_THEME}
-      className="min-h-dvh w-full md:py-8"
-      style={{ backgroundColor: 'var(--bg-backdrop)' }}
+      className="desktop-stage min-h-dvh w-full md:py-8"
     >
-      <div className="invite-shell relative mx-auto min-h-dvh w-full max-w-[430px] overflow-x-clip pb-28 md:min-h-0 md:rounded-[28px] md:border md:border-[var(--border-subtle)]">
+      <div className="invite-shell relative mx-auto min-h-dvh w-full max-w-[430px] overflow-x-clip pb-24 md:min-h-0 md:rounded-[28px] md:pb-0">
+        <div className="scroll-progress" aria-hidden="true">
+          <div ref={progressBarRef} className="scroll-progress__bar" />
+        </div>
         <BgmPlayer bgm={PARTY_CONFIG.BGM} onToast={showToast} />
+
         <HeroSection config={PARTY_CONFIG} />
 
         <main>
@@ -70,20 +106,15 @@ export function App() {
 
         <BottomActionBar config={PARTY_CONFIG} onToast={showToast} />
 
-        {/* 복사 · 공유 · 일정 저장 피드백 토스트 */}
-        {toastMessage && (
-          <div
-            role="status"
-            aria-live="polite"
-            className="animate-toast text-meta fixed inset-x-0 bottom-[86px] z-40 mx-auto w-[calc(100%-32px)] max-w-[398px] rounded-xl px-4 py-3 text-center font-semibold shadow-lg"
-            style={{
-              backgroundColor: 'var(--toast-bg)',
-              color: 'var(--toast-text)',
-            }}
-          >
-            {toastMessage}
-          </div>
-        )}
+        {/* 복사 · 공유 · 일정 저장 피드백 토스트 (부드러운 등장/퇴장 및 재트리거 중단 지원) */}
+        <div
+          role="status"
+          aria-live="polite"
+          aria-hidden={!toastOpen}
+          className={`invite-toast text-meta ${toastOpen ? 'is-open' : ''}`}
+        >
+          {toastText}
+        </div>
       </div>
     </div>
   );

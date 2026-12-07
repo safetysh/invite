@@ -13,40 +13,52 @@
 
   --bg-backdrop: #070a14;
   --bg-page: #0c1120;
-  --bg-surface: #131a30;
-  --bg-surface-alt: #1f1323;
-  --bg-elevated: #1a2340;
-  --bar-bg: rgba(12, 17, 32, 0.88);
-  --border-subtle: rgba(229, 193, 123, 0.2);
-  --border-strong: rgba(229, 193, 123, 0.45);
+  --bg-surface: #131b31;
+  --bg-surface-alt: #1f1424;
+  --bg-elevated: #1c2644;
+  --bg-elevated-hover: #243154;
+  --bar-bg: rgba(12, 17, 32, 0.9);
+  --border-subtle: rgba(229, 193, 123, 0.16);
+  --border-strong: rgba(229, 193, 123, 0.36);
 
   --text-primary: #f8f4ec;
   --text-secondary: #d7d0c4;
-  --text-muted: #b3aca0;
+  --text-muted: #a9a296;
 
   --accent-primary: #e7c582;
   --accent-primary-hover: #f2d599;
   --accent-on-primary: #0c1120;
   --accent-secondary: #df7790;
   --accent-secondary-soft: rgba(223, 119, 144, 0.16);
-  --accent-gold-soft: rgba(231, 197, 130, 0.12);
+  --accent-gold-soft: rgba(231, 197, 130, 0.14);
+  --accent-gold-soft-hover: rgba(231, 197, 130, 0.22);
 
   --toast-bg: #f8f4ec;
   --toast-text: #0c1120;
-  --frame-shadow: 0 32px 90px rgba(0, 0, 0, 0.72);
+  --frame-shadow: 0 32px 90px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(231, 197, 130, 0.08);
+  --surface-shadow: 0 12px 28px rgba(4, 7, 16, 0.34);
+  --card-shadow: 0 10px 24px rgba(4, 7, 16, 0.36);
   --hero-glow-1: rgba(145, 39, 73, 0.42);
   --hero-glow-2: rgba(231, 197, 130, 0.18);
+  --aura-farewell: rgba(231, 197, 130, 0.12);
+  --aura-birthday: rgba(223, 119, 144, 0.15);
+
+  /* 모션 커브 토큰 */
+  --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-press: cubic-bezier(0.2, 0, 0, 1);
 }
 
 [data-theme="WARM_EDITORIAL"] {
   --bg-backdrop: #eae2d4;
   --bg-page: #fbf8f1;
-  --bg-surface: #ffffff;
-  --bg-surface-alt: #f4ede1;
-  --bg-elevated: #f5efe3;
-  --bar-bg: rgba(251, 248, 241, 0.9);
-  --border-subtle: rgba(24, 41, 35, 0.14);
-  --border-strong: rgba(26, 77, 62, 0.36);
+  --bg-surface: #f4eee2;
+  --bg-surface-alt: #f5ebe6;
+  --bg-elevated: #ece4d5;
+  --bg-elevated-hover: #e3d9c7;
+  --bar-bg: rgba(251, 248, 241, 0.92);
+  --border-subtle: rgba(24, 41, 35, 0.12);
+  --border-strong: rgba(26, 77, 62, 0.32);
 
   --text-primary: #182923;
   --text-secondary: #394a44;
@@ -57,13 +69,18 @@
   --accent-on-primary: #fbf8f1;
   --accent-secondary: #b64829;
   --accent-secondary-soft: rgba(182, 72, 41, 0.1);
-  --accent-gold-soft: rgba(26, 77, 62, 0.08);
+  --accent-gold-soft: rgba(26, 77, 62, 0.1);
+  --accent-gold-soft-hover: rgba(26, 77, 62, 0.16);
 
   --toast-bg: #182923;
   --toast-text: #fbf8f1;
-  --frame-shadow: 0 24px 70px rgba(24, 41, 35, 0.14);
+  --frame-shadow: 0 24px 70px rgba(24, 41, 35, 0.14), 0 0 0 1px rgba(24, 41, 35, 0.06);
+  --surface-shadow: 0 8px 20px rgba(24, 41, 35, 0.06);
+  --card-shadow: 0 8px 18px rgba(24, 41, 35, 0.08);
   --hero-glow-1: rgba(182, 72, 41, 0.12);
   --hero-glow-2: rgba(26, 77, 62, 0.1);
+  --aura-farewell: rgba(26, 77, 62, 0.08);
+  --aura-birthday: rgba(182, 72, 41, 0.09);
 }
 
 @layer base {
@@ -106,6 +123,13 @@
   line-height: 1.45;
 }
 
+.desktop-stage {
+  background-color: var(--bg-backdrop);
+  background-image:
+    radial-gradient(ellipse 55% 42% at 50% 0%, rgba(145, 39, 73, 0.2), transparent 72%),
+    radial-gradient(ellipse 48% 36% at 50% 100%, rgba(231, 197, 130, 0.08), transparent 70%);
+}
+
 .invite-shell {
   background-color: var(--bg-page);
   color: var(--text-primary);
@@ -134,25 +158,66 @@
 }
 
 .ease-editorial {
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-timing-function: var(--ease-out-expo);
 }
 
-@keyframes gentle-twinkle {
-  0%,
-  100% {
-    opacity: 0.48;
-    transform: scale(0.94);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.06);
-  }
+/* 상단 읽기 진행 헤어라인 (GPU scaleX 전용, 데스크톱 셸 상단 밀착) */
+.scroll-progress {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  margin-bottom: -2px;
+  z-index: 45;
+  pointer-events: none;
+  background: transparent;
 }
 
-@keyframes toast-enter {
+.scroll-progress__bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  will-change: transform;
+}
+
+/* 촉각적 눌림 피드백 (누름 75ms / 뗌 180ms) */
+.pressable {
+  transition:
+    transform 180ms var(--ease-out-expo),
+    background-color 180ms ease,
+    color 180ms ease,
+    opacity 180ms ease,
+    box-shadow 180ms var(--ease-out-expo);
+}
+
+.pressable:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 75ms;
+  transition-timing-function: var(--ease-press);
+}
+
+/* 스포트라이트 카드 오라 표면 */
+.spotlight-card {
+  box-shadow: var(--surface-shadow);
+}
+
+.spotlight-card--farewell {
+  background-color: var(--bg-surface);
+  background-image: radial-gradient(ellipse 85% 65% at 100% 0%, var(--aura-farewell), transparent 68%);
+}
+
+.spotlight-card--birthday {
+  background-color: var(--bg-surface-alt);
+  background-image: radial-gradient(ellipse 85% 65% at 100% 0%, var(--aura-birthday), transparent 68%);
+}
+
+/* 첫 화면 1회 순차 등장 (총 580ms 이내 안정화) */
+@keyframes hero-rise {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(14px);
   }
   to {
     opacity: 1;
@@ -160,6 +225,28 @@
   }
 }
 
+.hero-enter {
+  opacity: 0;
+  animation: hero-rise 440ms var(--ease-out-expo) both;
+}
+
+.hero-enter-1 {
+  animation-delay: 20ms;
+}
+
+.hero-enter-2 {
+  animation-delay: 85ms;
+}
+
+.hero-enter-3 {
+  animation-delay: 145ms;
+}
+
+.hero-enter-4 {
+  animation-delay: 205ms;
+}
+
+/* 배경음악 재생 이퀄라이저 바 */
 @keyframes bgm-equalize {
   0%,
   100% {
@@ -168,14 +255,6 @@
   50% {
     transform: scaleY(1);
   }
-}
-
-.animate-twinkle {
-  animation: gentle-twinkle 3.8s ease-in-out infinite;
-}
-
-.animate-toast {
-  animation: toast-enter 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 .bgm-bar {
@@ -191,15 +270,240 @@
   animation-delay: -0.7s;
 }
 
+/* 하단 액션 바 부드러운 진입 */
+@keyframes bar-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.bar-enter {
+  animation: bar-slide-up 360ms var(--ease-out-expo) 190ms both;
+}
+
+/* 히어로 -> 스포트라이트 점프 시 1회 강조 글로우 */
+@keyframes spotlight-pulse {
+  0% {
+    box-shadow: var(--surface-shadow), 0 0 0 0 rgba(231, 197, 130, 0.55);
+  }
+  50% {
+    box-shadow: var(--surface-shadow), 0 0 0 5px rgba(231, 197, 130, 0.28);
+  }
+  100% {
+    box-shadow: var(--surface-shadow), 0 0 0 0 rgba(231, 197, 130, 0);
+  }
+}
+
+.spotlight-highlight-pulse {
+  animation: spotlight-pulse 760ms var(--ease-out-expo) 1;
+}
+
+/* 카운트다운 초/분 단위 미세 틱 */
+@keyframes digit-tick {
+  from {
+    opacity: 0.72;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.digit-tick {
+  animation: digit-tick 190ms var(--ease-out-expo) both;
+}
+
+/* 갤러리 '더 보기' 추가 배치 순차 등장 (기존 사진 재숨김 없음) */
+@keyframes batch-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.batch-enter {
+  animation: batch-reveal 300ms var(--ease-out-expo) both;
+}
+
+/* 인터럽트 가능한 피드백 토스트 (등장 220ms / 퇴장 150ms) */
+.invite-toast {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 86px;
+  margin: 0 auto;
+  z-index: 48;
+  width: calc(100% - 32px);
+  max-width: 398px;
+  border-radius: 14px;
+  padding: 12px 16px;
+  text-align: center;
+  font-weight: 600;
+  background-color: var(--toast-bg);
+  color: var(--toast-text);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.32);
+  opacity: 0;
+  transform: translateY(10px) scale(0.98);
+  pointer-events: none;
+  visibility: hidden;
+  transition:
+    opacity 150ms var(--ease-in-out-soft),
+    transform 150ms var(--ease-in-out-soft),
+    visibility 0ms linear 150ms;
+}
+
+.invite-toast.is-open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  visibility: visible;
+  transition:
+    opacity 220ms var(--ease-out-expo),
+    transform 220ms var(--ease-out-expo),
+    visibility 0ms linear 0ms;
+}
+
+/* 통합 접근성 라이트박스 (열기 240ms expo-out / 닫기 160ms 중단 가능) */
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  color: #f8f4ec;
+  background-color: rgba(6, 9, 18, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 160ms var(--ease-in-out-soft),
+    visibility 0ms linear 160ms;
+}
+
+.photo-lightbox.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 240ms var(--ease-out-expo),
+    visibility 0ms linear 0ms;
+}
+
+.photo-lightbox__panel {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  transform: translateY(10px) scale(0.96);
+  transition: transform 160ms var(--ease-in-out-soft);
+}
+
+.photo-lightbox.is-open .photo-lightbox__panel {
+  transform: translateY(0) scale(1);
+  transition: transform 240ms var(--ease-out-expo);
+}
+
+@keyframes photo-flip-next {
+  from {
+    opacity: 0;
+    transform: translateX(26px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes photo-flip-prev {
+  from {
+    opacity: 0;
+    transform: translateX(-26px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+.photo-lightbox__img--next {
+  animation: photo-flip-next 210ms var(--ease-out-expo) both;
+}
+
+.photo-lightbox__img--prev {
+  animation: photo-flip-prev 210ms var(--ease-out-expo) both;
+}
+
+/* 동작 줄이기: 이동·확대·무한 루프만 제거하고 140–150ms 제자리 투명도 전환은 유지 */
 @media (prefers-reduced-motion: reduce) {
-  .animate-twinkle,
-  .animate-toast,
-  .bgm-bar {
+  .bgm-bar,
+  .spotlight-highlight-pulse,
+  .digit-tick {
     animation: none !important;
   }
 
-  * {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+  .hero-enter,
+  .bar-enter,
+  .batch-enter,
+  .photo-lightbox__img--next,
+  .photo-lightbox__img--prev {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    scale: none !important;
+  }
+
+  .pressable,
+  .pressable:active:not(:disabled) {
+    transform: none !important;
+    scale: none !important;
+    transition:
+      background-color 140ms ease,
+      color 140ms ease,
+      opacity 140ms ease;
+  }
+
+  .photo-lightbox__panel {
+    transform: none !important;
+    scale: none !important;
+    transition: none !important;
+  }
+
+  .photo-lightbox {
+    transition:
+      opacity 150ms ease,
+      visibility 0ms linear 150ms;
+  }
+
+  .photo-lightbox.is-open {
+    transition:
+      opacity 150ms ease,
+      visibility 0ms linear 0ms;
+  }
+
+  .invite-toast {
+    transform: none !important;
+    scale: none !important;
+    transition:
+      opacity 140ms ease,
+      visibility 0ms linear 140ms;
+  }
+
+  .invite-toast.is-open {
+    transform: none !important;
+    scale: none !important;
+    transition:
+      opacity 150ms ease,
+      visibility 0ms linear 0ms;
   }
 }

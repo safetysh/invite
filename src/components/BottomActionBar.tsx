@@ -31,7 +31,7 @@ export function BottomActionBar({ config, onToast }: BottomActionBarProps) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md"
+      className="bar-enter fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[430px] border-t px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur-md md:sticky md:inset-x-auto md:bottom-0 md:rounded-b-[28px]"
       style={{
         backgroundColor: 'var(--bar-bg)',
         borderColor: 'var(--border-subtle)',
@@ -41,11 +41,11 @@ export function BottomActionBar({ config, onToast }: BottomActionBarProps) {
         <button
           type="button"
           onClick={handleSaveCalendar}
-          className="text-body ease-editorial flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 font-semibold transition-colors duration-200 hover:opacity-90"
+          className="pressable text-body flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 font-semibold hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
-            backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-strong)',
+            backgroundColor: 'var(--bg-elevated)',
             color: 'var(--text-primary)',
+            outlineColor: 'var(--accent-primary)',
           }}
         >
           <CalendarPlus className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -55,10 +55,11 @@ export function BottomActionBar({ config, onToast }: BottomActionBarProps) {
         <button
           type="button"
           onClick={handleShareLink}
-          className="text-body ease-editorial flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 font-bold transition-colors duration-200 hover:opacity-95"
+          className="pressable text-body flex min-h-[48px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3 font-bold hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: 'var(--accent-primary)',
             color: 'var(--accent-on-primary)',
+            outlineColor: 'var(--accent-primary)',
           }}
         >
           <Share2 className="h-4 w-4 shrink-0" aria-hidden="true" />

@@ -24,12 +24,10 @@ export function HeroYearEndArtwork({ year }: HeroYearEndArtworkProps) {
         <path
           d="M84 15L85.8 20.2L91 22L85.8 23.8L84 29L82.2 23.8L77 22L82.2 20.2L84 15Z"
           fill="var(--accent-primary)"
-          className="animate-twinkle"
         />
         <path
           d="M236 15L237.8 20.2L243 22L237.8 23.8L236 29L234.2 23.8L229 22L234.2 20.2L236 15Z"
           fill="var(--accent-secondary)"
-          className="animate-twinkle"
         />
 
         <text
@@ -101,7 +99,7 @@ export function HonoreeFallbackArtwork({ kind }: HonoreeFallbackArtworkProps) {
           />
         </svg>
         <span
-          className="mt-2 text-[13px] font-medium"
+          className="text-meta mt-2 font-medium"
           style={{ color: 'var(--text-secondary)' }}
         >
           Farewell Photo
@@ -167,7 +165,7 @@ export function HonoreeFallbackArtwork({ kind }: HonoreeFallbackArtworkProps) {
         />
       </svg>
       <span
-        className="mt-2 text-[13px] font-medium"
+        className="text-meta mt-2 font-medium"
         style={{ color: 'var(--text-secondary)' }}
       >
         Birthday Photo

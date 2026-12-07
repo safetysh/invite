@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Clock } from 'lucide-react';
 import type { PartyConfig } from '../config/partyConfig';
 import { formatKstEventSchedule, getCountdownState } from '../utils/dateAndCalendar';
 
@@ -27,13 +26,22 @@ export function CountdownSection({ config }: CountdownSectionProps) {
     { label: '초', value: String(state.seconds).padStart(2, '0') },
   ];
 
+  const dDayNumber =
+    state.days + (state.hours > 0 || state.minutes > 0 || state.seconds > 0 ? 1 : 0);
+  const dDayLabel =
+    state.status === 'countdown'
+      ? `D-${Math.max(1, dDayNumber)}`
+      : state.status === 'today_soon'
+        ? 'D-DAY'
+        : null;
+
   return (
     <section
       className="border-t px-5 py-10"
       style={{ borderColor: 'var(--border-subtle)' }}
       aria-labelledby="countdown-heading"
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-baseline justify-between gap-2">
         <h2
           id="countdown-heading"
           className="text-heading font-bold"
@@ -41,11 +49,14 @@ export function CountdownSection({ config }: CountdownSectionProps) {
         >
           만남까지 남은 시간
         </h2>
-        <Clock
-          className="h-5 w-5 shrink-0"
-          style={{ color: 'var(--accent-primary)' }}
-          aria-hidden="true"
-        />
+        {dDayLabel && (
+          <span
+            className="font-display text-meta shrink-0 font-bold tracking-[0.04em] tabular-nums"
+            style={{ color: 'var(--accent-primary)' }}
+          >
+            {dDayLabel}
+          </span>
+        )}
       </div>
 
       <p className="text-meta mt-1.5 tabular-nums" style={{ color: 'var(--text-muted)' }}>
@@ -54,10 +65,10 @@ export function CountdownSection({ config }: CountdownSectionProps) {
 
       {/* 중첩 박스 없는 단일 에디토리얼 타이포 스테이지 (1px 수직 헤어라인 구분) */}
       <div
-        className="mt-5 rounded-2xl border px-3 py-6"
+        className="mt-5 rounded-2xl px-3 py-6"
         style={{
           backgroundColor: 'var(--bg-surface)',
-          borderColor: 'var(--border-subtle)',
+          boxShadow: 'var(--surface-shadow)',
         }}
         aria-live="off"
       >
@@ -73,7 +84,8 @@ export function CountdownSection({ config }: CountdownSectionProps) {
                 style={{ borderColor: 'var(--border-subtle)' }}
               >
                 <div
-                  className="font-display text-[30px] leading-none font-bold tabular-nums"
+                  key={`${unit.label}-${unit.value}`}
+                  className="digit-tick font-display text-[30px] leading-none font-bold tabular-nums"
                   style={{ color: 'var(--accent-primary)' }}
                 >
                   {unit.value}

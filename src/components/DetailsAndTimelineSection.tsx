@@ -135,7 +135,7 @@ export function DetailsAndTimelineSection({ config }: DetailsAndTimelineSectionP
                   {step.title}
                 </p>
                 <p
-                  className="text-body mt-0.5"
+                  className="text-meta mt-1 tracking-[-0.025em]"
                   style={{ color: 'var(--text-secondary)' }}
                 >
                   {step.description}
