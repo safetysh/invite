@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { PARTY_CONFIG } from './config/partyConfig';
-import { BgmPlayer } from './components/BgmPlayer';
+import { BgmPlayer, type BgmPlayerHandle } from './components/BgmPlayer';
 import { BottomActionBar } from './components/BottomActionBar';
 import { CountdownSection } from './components/CountdownSection';
 import { DetailsAndTimelineSection } from './components/DetailsAndTimelineSection';
@@ -19,6 +19,7 @@ export function App() {
   const [toastOpen, setToastOpen] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
   const progressBarRef = useRef<HTMLDivElement | null>(null);
+  const bgmPlayerRef = useRef<BgmPlayerHandle | null>(null);
 
   useEffect(() => {
     document.documentElement.dataset.theme = PARTY_CONFIG.CURRENT_THEME;
@@ -75,6 +76,10 @@ export function App() {
     };
   }, []);
 
+  const handleOpenStart = useCallback(() => {
+    bgmPlayerRef.current?.playFromStart();
+  }, []);
+
   const handleEnterInvitation = useCallback(() => {
     setHasEntered(true);
   }, []);
@@ -88,6 +93,7 @@ export function App() {
         <IntroSplash
           year={PARTY_CONFIG.EVENT_YEAR}
           splash={PARTY_CONFIG.INTRO_SPLASH}
+          onOpenStart={handleOpenStart}
           onEnter={handleEnterInvitation}
         />
       )}
@@ -96,7 +102,12 @@ export function App() {
         <div className="scroll-progress" aria-hidden="true">
           <div ref={progressBarRef} className="scroll-progress__bar" />
         </div>
-        <BgmPlayer bgm={PARTY_CONFIG.BGM} onToast={showToast} />
+        <BgmPlayer
+          ref={bgmPlayerRef}
+          bgm={PARTY_CONFIG.BGM}
+          active={hasEntered}
+          onToast={showToast}
+        />
 
         <HeroSection config={PARTY_CONFIG} active={hasEntered} />
 

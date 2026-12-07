@@ -67,6 +67,8 @@ export interface BgmConfig {
   title?: string;
   /** 기본 볼륨 (0.0 ~ 1.0, 기본값 0.5) */
   volume?: number;
+  /** 최초 재생 시작 위치 (초 단위, 기본값 0) */
+  startTime?: number;
   /** 반복 재생 여부 (기본값 true) */
   loop?: boolean;
   /** 첫 화면 터치/클릭 시 자동 재생 시도 여부 (기본값 true) */
@@ -172,6 +174,7 @@ export const PARTY_CONFIG: PartyConfig = {
     src: './audio/bgm.mp3',
     title: '배경음악',
     volume: 0.5,
+    startTime: 57,
     loop: true,
     autoPlayOnFirstTouch: true,
   },

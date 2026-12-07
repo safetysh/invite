@@ -6,6 +6,7 @@ import { HeroYearEndArtwork } from './FallbackIllustrations';
 interface IntroSplashProps {
   year: string;
   splash: IntroSplashConfig;
+  onOpenStart?: () => void;
   onEnter: () => void;
 }
 
@@ -13,7 +14,7 @@ interface IntroSplashProps {
  * 초대장 본문 진입 전에 두 주인공의 GIF를 상·하 풀폭으로 먼저 보여주고,
  * '초대장 열기' 버튼 클릭 시 부드럽게 본문으로 전환하는 오프닝 화면입니다.
  */
-export function IntroSplash({ year, splash, onEnter }: IntroSplashProps) {
+export function IntroSplash({ year, splash, onOpenStart, onEnter }: IntroSplashProps) {
   const [isLeaving, setIsLeaving] = useState(false);
   const [failedIndexes, setFailedIndexes] = useState<Record<number, boolean>>({});
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -44,6 +45,7 @@ export function IntroSplash({ year, splash, onEnter }: IntroSplashProps) {
 
   const handleOpenClick = () => {
     if (isLeaving) return;
+    onOpenStart?.();
     setIsLeaving(true);
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.setTimeout(finishEnter, prefersReduced ? 170 : 290);
