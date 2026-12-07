@@ -22,8 +22,11 @@ interface BgmPlayerProps {
 }
 
 type AudioAvailability = 'checking' | 'ready' | 'unavailable';
+type RevealLabelMode = 'track' | 'paused';
 
 const GESTURE_EVENTS = ['pointerdown', 'touchend', 'click', 'keydown'] as const;
+const RING_RADIUS = 14.5;
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function BgmPlayer(
   { bgm, active = true, onToast },
@@ -43,11 +46,47 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
   const pendingStartSeekRef = useRef(false);
   const wasPlayingBeforeHideRef = useRef(false);
   const cleanupAutoPlayRef = useRef<(() => void) | null>(null);
+  const revealTimerRef = useRef<number | null>(null);
+  const lastProgressRef = useRef(0);
+  const announcedEntryRef = useRef(false);
 
   const [availability, setAvailability] = useState<AudioAvailability>(
     src ? 'checking' : 'unavailable',
   );
   const [isPlaying, setIsPlaying] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [isAutoExpanded, setIsAutoExpanded] = useState(false);
+  const [isHoveredOrFocused, setIsHoveredOrFocused] = useState(false);
+  const [revealMode, setRevealMode] = useState<RevealLabelMode>('track');
+
+  const clearRevealTimer = useCallback(() => {
+    if (revealTimerRef.current !== null) {
+      window.clearTimeout(revealTimerRef.current);
+      revealTimerRef.current = null;
+    }
+  }, []);
+
+  const triggerTemporaryReveal = useCallback(
+    (mode: RevealLabelMode, durationMs: number) => {
+      clearRevealTimer();
+      setRevealMode(mode);
+      setIsAutoExpanded(true);
+      revealTimerRef.current = window.setTimeout(() => {
+        setIsAutoExpanded(false);
+        revealTimerRef.current = null;
+      }, durationMs);
+    },
+    [clearRevealTimer],
+  );
+
+  const syncProgress = useCallback((audio: HTMLAudioElement, force = false) => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const ratio = Math.min(1, Math.max(0, audio.currentTime / audio.duration));
+    if (force || Math.abs(ratio - lastProgressRef.current) >= 0.005) {
+      lastProgressRef.current = ratio;
+      setProgress(ratio);
+    }
+  }, []);
 
   const resolveTargetStartTime = useCallback(
     (audio: HTMLAudioElement) => {
@@ -76,6 +115,7 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
             return false;
           }
         }
+        syncProgress(audio, true);
         pendingStartSeekRef.current = false;
         return true;
       }
@@ -83,7 +123,7 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
       pendingStartSeekRef.current = true;
       return false;
     },
-    [resolveTargetStartTime, startTime],
+    [resolveTargetStartTime, startTime, syncProgress],
   );
 
   const startPlayback = useCallback(
@@ -100,6 +140,7 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
             if (!pendingStartSeekRef.current) {
               hasStartedPlaybackRef.current = true;
               audio.muted = false;
+              syncProgress(audio, true);
             }
           })
           .catch((err) => {
@@ -111,10 +152,11 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
       if (!pendingStartSeekRef.current) {
         hasStartedPlaybackRef.current = true;
         audio.muted = false;
+        syncProgress(audio, true);
       }
       return undefined;
     },
-    [applyStartTimeIfNeeded, startTime, volume],
+    [applyStartTimeIfNeeded, startTime, syncProgress, volume],
   );
 
   // '초대장 열기' 버튼 클릭 핸들러에서 동기 호출할 수 있도록 메서드 노출
@@ -149,9 +191,12 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
     const controller = new AbortController();
     setAvailability('checking');
     setIsPlaying(false);
+    setProgress(0);
+    lastProgressRef.current = 0;
     userToggledRef.current = false;
     hasStartedPlaybackRef.current = false;
     pendingStartSeekRef.current = false;
+    announcedEntryRef.current = false;
 
     fetch(src, { method: 'HEAD', signal: controller.signal })
       .then((res) => {
@@ -187,6 +232,14 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
       audio.volume = volume;
     }
   }, [volume, availability]);
+
+  // 본문 진입 직후 재생 중이면 Now Playing 리본을 1회 부드럽게 펼쳤다 수납
+  useEffect(() => {
+    if (active && availability === 'ready' && isPlaying && !announcedEntryRef.current) {
+      announcedEntryRef.current = true;
+      triggerTemporaryReveal('track', 3800);
+    }
+  }, [active, availability, isPlaying, triggerTemporaryReveal]);
 
   // 본문 진입 후 아직 재생 중이 아니면 첫 터치/클릭 시 자동 재생 (폴백)
   useEffect(() => {
@@ -300,28 +353,30 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
   // 언마운트 시 정리
   useEffect(() => {
     return () => {
+      clearRevealTimer();
       audioRef.current?.pause();
     };
-  }, []);
+  }, [clearRevealTimer]);
 
   const handleAudioMetadataReady = useCallback(() => {
     const audio = audioRef.current;
-    if (!audio || startTime <= 0) return;
+    if (!audio) return;
 
-    if (pendingStartSeekRef.current) {
+    if (pendingStartSeekRef.current && startTime > 0) {
       const target = resolveTargetStartTime(audio);
       try {
         audio.currentTime = target;
         pendingStartSeekRef.current = false;
         hasStartedPlaybackRef.current = true;
         audio.muted = false;
+        syncProgress(audio, true);
       } catch {
         // 다음 canplay/playing 이벤트에서 재시도
       }
       return;
     }
 
-    if (!hasStartedPlaybackRef.current && audio.paused) {
+    if (!hasStartedPlaybackRef.current && startTime > 0 && audio.paused) {
       const target = resolveTargetStartTime(audio);
       if (Math.abs(audio.currentTime - target) > 0.5) {
         try {
@@ -331,7 +386,9 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
         }
       }
     }
-  }, [resolveTargetStartTime, startTime]);
+
+    syncProgress(audio, true);
+  }, [resolveTargetStartTime, startTime, syncProgress]);
 
   const handleToggle = useCallback(() => {
     const audio = audioRef.current;
@@ -343,7 +400,7 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
     if (!audio.paused) {
       wasPlayingBeforeHideRef.current = false;
       audio.pause();
-      onToast('배경음악을 일시정지했습니다.');
+      triggerTemporaryReveal('paused', 1500);
       return;
     }
 
@@ -351,17 +408,23 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
     if (playPromise !== undefined) {
       playPromise
         .then(() => {
-          onToast(title === '배경음악' ? '배경음악을 재생합니다.' : `♪ ${title} 재생 중`);
+          announcedEntryRef.current = true;
+          triggerTemporaryReveal('track', 2800);
         })
         .catch(() => {
           onToast('배경음악을 재생할 수 없습니다. 다시 한번 눌러 주세요.');
         });
     }
-  }, [onToast, startPlayback, title]);
+  }, [onToast, startPlayback, triggerTemporaryReveal]);
 
   if (!src || availability === 'unavailable') {
     return null;
   }
+
+  const isExpanded = isAutoExpanded || isHoveredOrFocused;
+  const showPausedLabel = !isPlaying && isAutoExpanded && revealMode === 'paused';
+  const visibleLabel = showPausedLabel ? '일시정지' : title;
+  const strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
 
   return (
     <>
@@ -372,11 +435,17 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
         preload="metadata"
         onLoadedMetadata={handleAudioMetadataReady}
         onCanPlay={handleAudioMetadataReady}
+        onTimeUpdate={() => {
+          const audio = audioRef.current;
+          if (audio) syncProgress(audio);
+        }}
         onSeeked={() => {
           const audio = audioRef.current;
-          if (audio && audio.muted && !pendingStartSeekRef.current) {
+          if (!audio) return;
+          if (audio.muted && !pendingStartSeekRef.current) {
             audio.muted = false;
           }
+          syncProgress(audio, true);
         }}
         onPlay={() => {
           setIsPlaying(true);
@@ -398,44 +467,151 @@ export const BgmPlayer = forwardRef<BgmPlayerHandle, BgmPlayerProps>(function Bg
       />
 
       {active && availability === 'ready' && (
-        <div className="pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto flex w-full max-w-[430px] justify-end px-4 pt-[max(14px,env(safe-area-inset-top))] md:pt-5">
+        <div className="bgm-anchor">
           <button
             ref={buttonRef}
             type="button"
             onClick={handleToggle}
+            onMouseEnter={() => {
+              if (window.matchMedia('(hover: hover)').matches) {
+                setIsHoveredOrFocused(true);
+              }
+            }}
+            onMouseLeave={() => setIsHoveredOrFocused(false)}
+            onFocus={(e) => {
+              if (e.currentTarget.matches(':focus-visible')) {
+                setIsHoveredOrFocused(true);
+              }
+            }}
+            onBlur={() => setIsHoveredOrFocused(false)}
             aria-pressed={isPlaying}
             aria-label={isPlaying ? `${title} 일시정지` : `${title} 재생`}
-            title={isPlaying ? `${title} 끄기` : `${title} 켜기`}
-            className="pressable pointer-events-auto inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-meta font-semibold tracking-[0.04em] shadow-md backdrop-blur-md hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2"
-            style={{
-              backgroundColor: 'var(--bar-bg)',
-              borderColor: isPlaying ? 'var(--border-strong)' : 'var(--border-subtle)',
-              color: isPlaying ? 'var(--accent-primary)' : 'var(--text-muted)',
-              outlineColor: 'var(--accent-primary)',
-            }}
+            title={isPlaying ? `${title} · 클릭해서 일시정지` : `${title} · 클릭해서 재생`}
+            className={`bgm-pill focus-visible:outline-2 focus-visible:outline-offset-2 ${
+              isPlaying ? 'is-playing' : ''
+            } ${isExpanded ? 'is-expanded' : ''}`}
+            style={{ outlineColor: 'var(--accent-primary)' }}
           >
-            {isPlaying ? (
+            {/* 미니 바이닐 레코드 + 실시간 재생 진행 링 */}
+            <svg
+              width="32"
+              height="32"
+              viewBox="0 0 32 32"
+              className="h-8 w-8 shrink-0"
+              aria-hidden="true"
+            >
+              {/* 외곽 진행 트랙 */}
+              <circle
+                cx="16"
+                cy="16"
+                r={RING_RADIUS}
+                fill="none"
+                stroke="var(--border-subtle)"
+                strokeWidth="1.4"
+              />
+              {/* 실시간 재생 진행 아크 */}
+              <g transform="rotate(-90 16 16)">
+                <circle
+                  cx="16"
+                  cy="16"
+                  r={RING_RADIUS}
+                  fill="none"
+                  stroke="var(--accent-primary)"
+                  strokeWidth="1.75"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={strokeDashoffset}
+                  className="bgm-progress-arc"
+                  style={{ opacity: isPlaying || progress > 0 ? 0.95 : 0 }}
+                />
+              </g>
+
+              {/* 회전하는 바이닐 디스크 (일시정지 시 각도 유지하며 부드럽게 정지) */}
+              <g className="bgm-vinyl-disc">
+                <circle cx="16" cy="16" r="11.4" fill="var(--bgm-vinyl-body)" />
+                <circle
+                  cx="16"
+                  cy="16"
+                  r="9.3"
+                  fill="none"
+                  stroke="var(--bgm-vinyl-groove)"
+                  strokeWidth="0.65"
+                />
+                <circle
+                  cx="16"
+                  cy="16"
+                  r="7.1"
+                  fill="none"
+                  stroke="var(--bgm-vinyl-groove)"
+                  strokeWidth="0.6"
+                />
+                {/* 레코드 광택 아크 (회전 시 은은한 질감 전달) */}
+                <path
+                  d="M 10.6 9.6 A 8.4 8.4 0 0 1 18.8 8.1"
+                  fill="none"
+                  stroke="var(--bgm-vinyl-sheen)"
+                  strokeWidth="1.15"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M 21.4 22.4 A 8.4 8.4 0 0 1 13.2 23.9"
+                  fill="none"
+                  stroke="var(--bgm-vinyl-sheen)"
+                  strokeWidth="1.15"
+                  strokeLinecap="round"
+                />
+                {/* 중앙 라벨 & 스핀들 */}
+                <circle
+                  cx="16"
+                  cy="16"
+                  r="4.1"
+                  fill={isPlaying ? 'var(--accent-secondary)' : 'var(--border-strong)'}
+                />
+                <circle cx="16" cy="16" r="1.35" fill="var(--bg-page)" />
+              </g>
+            </svg>
+
+            {/* Now Playing 리본 확장 영역 (곡 제목 / 일시정지 피드백) */}
+            <span className="bgm-track-reveal">
               <span
-                className="flex h-3.5 w-3.5 items-end justify-center gap-[2px]"
-                aria-hidden="true"
+                className="bgm-track-inner text-meta font-semibold"
+                style={{
+                  color:
+                    visibleLabel === '일시정지'
+                      ? 'var(--text-muted)'
+                      : isPlaying
+                        ? 'var(--text-primary)'
+                        : 'var(--text-secondary)',
+                }}
               >
-                <span
-                  className="bgm-bar h-full w-[2.5px] rounded-full"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
-                />
-                <span
-                  className="bgm-bar bgm-bar-2 h-full w-[2.5px] rounded-full"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
-                />
-                <span
-                  className="bgm-bar bgm-bar-3 h-full w-[2.5px] rounded-full"
-                  style={{ backgroundColor: 'var(--accent-primary)' }}
-                />
+                {visibleLabel}
               </span>
-            ) : (
-              <VolumeX className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            )}
-            <span>{isPlaying ? 'BGM ON' : 'BGM'}</span>
+            </span>
+
+            {/* 우측 사운드 인디케이터: 재생 중 3-바 오디오 파형 / 정지 시 음소거 */}
+            <span
+              className="ml-1.5 flex h-4 w-4 shrink-0 items-center justify-center"
+              aria-hidden="true"
+            >
+              {isPlaying ? (
+                <span className="flex h-3.5 w-3.5 items-end justify-center gap-[2px]">
+                  <span
+                    className="bgm-bar bgm-bar-1 h-full w-[2.5px] rounded-full"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                  />
+                  <span
+                    className="bgm-bar bgm-bar-2 h-full w-[2.5px] rounded-full"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                  />
+                  <span
+                    className="bgm-bar bgm-bar-3 h-full w-[2.5px] rounded-full"
+                    style={{ backgroundColor: 'var(--accent-primary)' }}
+                  />
+                </span>
+              ) : (
+                <VolumeX className="h-3.5 w-3.5" style={{ color: 'var(--text-muted)' }} />
+              )}
+            </span>
           </button>
         </div>
       )}

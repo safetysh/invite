@@ -42,6 +42,11 @@
   --hero-glow-2: rgba(231, 197, 130, 0.18);
   --aura-farewell: rgba(231, 197, 130, 0.12);
   --aura-birthday: rgba(223, 119, 144, 0.15);
+  --bgm-vinyl-body: #090e1c;
+  --bgm-vinyl-groove: rgba(248, 244, 236, 0.16);
+  --bgm-vinyl-sheen: rgba(231, 197, 130, 0.34);
+  --bgm-pill-shadow: 0 10px 26px rgba(4, 7, 16, 0.45);
+  --bgm-pill-playing-shadow: 0 12px 30px rgba(4, 7, 16, 0.56), 0 0 18px rgba(231, 197, 130, 0.14);
 
   /* 모션 커브 토큰 */
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
@@ -81,6 +86,11 @@
   --hero-glow-2: rgba(26, 77, 62, 0.1);
   --aura-farewell: rgba(26, 77, 62, 0.08);
   --aura-birthday: rgba(182, 72, 41, 0.09);
+  --bgm-vinyl-body: #182923;
+  --bgm-vinyl-groove: rgba(251, 248, 241, 0.18);
+  --bgm-vinyl-sheen: rgba(251, 248, 241, 0.32);
+  --bgm-pill-shadow: 0 8px 22px rgba(24, 41, 35, 0.12);
+  --bgm-pill-playing-shadow: 0 10px 26px rgba(24, 41, 35, 0.16), 0 0 0 1px rgba(26, 77, 62, 0.18);
 }
 
 @layer base {
@@ -246,28 +256,186 @@
   animation-delay: 205ms;
 }
 
-/* 배경음악 재생 이퀄라이저 바 */
-@keyframes bgm-equalize {
+/* 배경음악 플로팅 바이닐 캡슐 ("Midnight Vinyl Whisper") */
+.bgm-anchor {
+  position: sticky;
+  top: 0;
+  height: 0;
+  z-index: 35;
+  pointer-events: none;
+  display: flex;
+  justify-content: flex-end;
+  padding: max(14px, env(safe-area-inset-top)) 16px 0;
+  overflow: visible;
+}
+
+@keyframes bgm-pill-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.bgm-pill {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  height: 44px;
+  min-width: 44px;
+  padding: 5px 11px 5px 5px;
+  border-radius: 9999px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bar-bg);
+  color: var(--text-muted);
+  box-shadow: var(--bgm-pill-shadow);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  cursor: pointer;
+  animation: bgm-pill-enter 320ms var(--ease-out-expo) 90ms both;
+  transition:
+    transform 180ms var(--ease-out-expo),
+    border-color 220ms var(--ease-out-expo),
+    box-shadow 260ms var(--ease-out-expo),
+    background-color 200ms ease,
+    color 200ms ease;
+}
+
+.bgm-pill:active:not(:disabled) {
+  transform: scale(0.96);
+  transition-duration: 75ms;
+  transition-timing-function: var(--ease-press);
+}
+
+.bgm-pill.is-playing {
+  border-color: var(--border-strong);
+  color: var(--accent-primary);
+  box-shadow: var(--bgm-pill-playing-shadow);
+}
+
+@media (hover: hover) {
+  .bgm-pill:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+  }
+}
+
+/* 미니 바이닐 레코드 회전 (일시정지 시 각도 유지하며 그 자리에서 정지) */
+@keyframes bgm-vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.bgm-vinyl-disc {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bgm-vinyl-spin 11s linear infinite;
+  animation-play-state: paused;
+  will-change: transform;
+}
+
+.bgm-pill.is-playing .bgm-vinyl-disc {
+  animation-play-state: running;
+}
+
+.bgm-progress-arc {
+  transition: stroke-dashoffset 450ms linear, opacity 220ms ease;
+}
+
+/* Now Playing 트랙명 리본 확장 (열기 360ms expo-out / 닫기 240ms 더 빠르게 수납) */
+.bgm-track-reveal {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  margin-left: 0;
+  margin-right: 0;
+  transition:
+    grid-template-columns 240ms var(--ease-in-out-soft),
+    opacity 180ms var(--ease-in-out-soft),
+    margin-left 240ms var(--ease-in-out-soft),
+    margin-right 240ms var(--ease-in-out-soft);
+}
+
+.bgm-pill.is-expanded .bgm-track-reveal {
+  grid-template-columns: 1fr;
+  opacity: 1;
+  margin-left: 8px;
+  margin-right: 9px;
+  transition:
+    grid-template-columns 360ms var(--ease-out-expo),
+    opacity 260ms var(--ease-out-expo) 60ms,
+    margin-left 360ms var(--ease-out-expo),
+    margin-right 360ms var(--ease-out-expo);
+}
+
+.bgm-track-inner {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+/* 3-바 오디오 파형 이퀄라이저 (재생 시 유기적 리듬, 정지 시 부드럽게 침강) */
+@keyframes bgm-wave-1 {
   0%,
   100% {
-    transform: scaleY(0.32);
+    transform: scaleY(0.28);
   }
-  50% {
+  40% {
+    transform: scaleY(0.96);
+  }
+  72% {
+    transform: scaleY(0.46);
+  }
+}
+
+@keyframes bgm-wave-2 {
+  0%,
+  100% {
+    transform: scaleY(0.54);
+  }
+  32% {
+    transform: scaleY(0.26);
+  }
+  65% {
     transform: scaleY(1);
+  }
+}
+
+@keyframes bgm-wave-3 {
+  0%,
+  100% {
+    transform: scaleY(0.36);
+  }
+  48% {
+    transform: scaleY(0.84);
+  }
+  80% {
+    transform: scaleY(0.28);
   }
 }
 
 .bgm-bar {
   transform-origin: bottom;
-  animation: bgm-equalize 1.05s ease-in-out infinite;
+  transform: scaleY(0.28);
+  transition: transform 200ms var(--ease-out-expo), opacity 200ms ease;
 }
 
-.bgm-bar-2 {
-  animation-delay: -0.35s;
+.bgm-pill.is-playing .bgm-bar-1 {
+  animation: bgm-wave-1 1.08s ease-in-out infinite;
 }
 
-.bgm-bar-3 {
-  animation-delay: -0.7s;
+.bgm-pill.is-playing .bgm-bar-2 {
+  animation: bgm-wave-2 0.94s ease-in-out infinite;
+}
+
+.bgm-pill.is-playing .bgm-bar-3 {
+  animation: bgm-wave-3 1.18s ease-in-out infinite;
 }
 
 /* 하단 액션 바 부드러운 진입 */
@@ -472,11 +640,25 @@
 /* 동작 줄이기: 이동·확대·무한 루프만 제거하고 140–150ms 제자리 투명도 전환은 유지 */
 @media (prefers-reduced-motion: reduce) {
   .bgm-bar,
+  .bgm-vinyl-disc,
   .spotlight-highlight-pulse,
   .digit-tick {
     animation: none !important;
   }
 
+  .bgm-pill.is-playing .bgm-bar-1 {
+    transform: scaleY(0.62);
+  }
+
+  .bgm-pill.is-playing .bgm-bar-2 {
+    transform: scaleY(0.95);
+  }
+
+  .bgm-pill.is-playing .bgm-bar-3 {
+    transform: scaleY(0.5);
+  }
+
+  .bgm-pill,
   .hero-enter,
   .bar-enter,
   .batch-enter,
@@ -486,6 +668,21 @@
     opacity: 1 !important;
     transform: none !important;
     scale: none !important;
+  }
+
+  .bgm-pill,
+  .bgm-pill:active:not(:disabled),
+  .bgm-pill:hover {
+    transform: none !important;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease,
+      color 150ms ease;
+  }
+
+  .bgm-track-reveal,
+  .bgm-pill.is-expanded .bgm-track-reveal {
+    transition: opacity 150ms ease;
   }
 
   .pressable,

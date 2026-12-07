@@ -93,6 +93,7 @@ export function App() {
         <IntroSplash
           year={PARTY_CONFIG.EVENT_YEAR}
           splash={PARTY_CONFIG.INTRO_SPLASH}
+          bgmTitle={PARTY_CONFIG.BGM?.src?.trim() ? PARTY_CONFIG.BGM.title : undefined}
           onOpenStart={handleOpenStart}
           onEnter={handleEnterInvitation}
         />

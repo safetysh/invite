@@ -49,7 +49,7 @@ export function HeroSection({ config, active = true }: HeroSectionProps) {
   const enterClass = (step: 1 | 2 | 3 | 4) => (active ? `hero-enter hero-enter-${step}` : '');
 
   return (
-    <header className="hero-atmosphere relative overflow-hidden px-5 pt-9 pb-10">
+    <header className="hero-atmosphere relative overflow-hidden px-5 pt-11 pb-10">
       <ConfettiCanvas theme={config.CURRENT_THEME} active={active} />
 
       <div className="relative z-10">

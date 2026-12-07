@@ -172,7 +172,7 @@ export const PARTY_CONFIG: PartyConfig = {
 
   BGM: {
     src: './audio/bgm.mp3',
-    title: '배경음악',
+    title: '안재욱 - 친구(朋友)',
     volume: 0.5,
     startTime: 57,
     loop: true,
