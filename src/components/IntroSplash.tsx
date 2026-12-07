@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowRight, MailOpen, Music2 } from 'lucide-react';
+import { ArrowRight, MailOpen } from 'lucide-react';
 import type { IntroSplashConfig } from '../config/partyConfig';
 import { HeroYearEndArtwork } from './FallbackIllustrations';
 
 interface IntroSplashProps {
   year: string;
   splash: IntroSplashConfig;
-  bgmTitle?: string;
   onOpenStart?: () => void;
   onEnter: () => void;
 }
@@ -15,7 +14,7 @@ interface IntroSplashProps {
  * 초대장 본문 진입 전에 두 주인공의 GIF를 상·하 풀폭으로 먼저 보여주고,
  * '초대장 열기' 버튼 클릭 시 부드럽게 본문으로 전환하는 오프닝 화면입니다.
  */
-export function IntroSplash({ year, splash, bgmTitle, onOpenStart, onEnter }: IntroSplashProps) {
+export function IntroSplash({ year, splash, onOpenStart, onEnter }: IntroSplashProps) {
   const [isLeaving, setIsLeaving] = useState(false);
   const [failedIndexes, setFailedIndexes] = useState<Record<number, boolean>>({});
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -162,20 +161,6 @@ export function IntroSplash({ year, splash, bgmTitle, onOpenStart, onEnter }: In
             <span>{splash.buttonLabel || '초대장 열기'}</span>
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
           </button>
-
-          {bgmTitle && (
-            <p
-              className="text-meta mt-3 flex items-center justify-center gap-1.5 text-center"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <Music2
-                className="h-3.5 w-3.5 shrink-0"
-                style={{ color: 'var(--accent-primary)' }}
-                aria-hidden="true"
-              />
-              <span>{bgmTitle}</span>
-            </p>
-          )}
         </div>
       </div>
     </div>
