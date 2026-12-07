@@ -95,8 +95,8 @@ export function HeroSection({ config }: HeroSectionProps) {
           )}
         </div>
 
-        {/* 시네마틱 2인 듀오 포토 스테이지 (송별 주인공 & 생일 주인공) */}
-        <div className="hero-enter hero-enter-3 mt-6 grid grid-cols-2 gap-3">
+        {/* 시네마틱 2인 풀폭 포토 스테이지 (송별 주인공 & 생일 주인공 상하 배치) */}
+        <div className="hero-enter hero-enter-3 mt-5 flex flex-col gap-3.5">
           {config.HONOREES.map((honoree) => {
             const isFarewell = honoree.kind === 'farewell';
             return (
@@ -116,37 +116,40 @@ export function HeroSection({ config }: HeroSectionProps) {
                     kind={honoree.kind}
                     imagePath={honoree.imagePath}
                     imageAlt={honoree.imageAlt}
-                    className="aspect-[4/3] w-full"
-                    imgPositionClass="object-[46%_20%]"
+                    className="aspect-[16/9] w-full"
+                    imgPositionClass="object-center"
                   />
                   <div
                     className="pointer-events-none absolute inset-x-0 bottom-0 h-10"
                     style={{
                       background:
-                        'linear-gradient(to top, rgba(12, 17, 32, 0.82) 0%, transparent 100%)',
+                        'linear-gradient(to top, rgba(12, 17, 32, 0.78) 0%, transparent 100%)',
                     }}
                     aria-hidden="true"
                   />
                 </div>
-                <div className="flex items-end justify-between gap-1 px-3.5 py-3">
-                  <div className="min-w-0">
-                    <p
-                      className="text-meta font-semibold"
+                <div className="flex items-center justify-between gap-2 px-4 py-3">
+                  <div className="flex min-w-0 items-baseline gap-2">
+                    <span
+                      className="text-meta shrink-0 font-semibold"
                       style={{
                         color: isFarewell ? 'var(--accent-primary)' : 'var(--accent-secondary)',
                       }}
                     >
                       {isFarewell ? '송별 주인공' : '생일 주인공'}
-                    </p>
-                    <p
-                      className="text-body mt-0.5 truncate font-bold"
+                    </span>
+                    <span aria-hidden="true" style={{ color: 'var(--border-strong)' }}>
+                      ·
+                    </span>
+                    <span
+                      className="text-body truncate font-bold"
                       style={{ color: 'var(--text-primary)' }}
                     >
                       {honoree.name}
-                    </p>
+                    </span>
                   </div>
                   <ChevronDown
-                    className="mb-0.5 h-4 w-4 shrink-0 opacity-65 transition-transform duration-200 group-hover:translate-y-0.5"
+                    className="h-4 w-4 shrink-0 opacity-65 transition-transform duration-200 group-hover:translate-y-0.5"
                     style={{ color: 'var(--text-muted)' }}
                     aria-hidden="true"
                   />
