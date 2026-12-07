@@ -444,6 +444,32 @@
   animation: photo-flip-prev 210ms var(--ease-out-expo) both;
 }
 
+/* 오프닝 GIF 인트로 화면 (버튼 클릭 진입 시 부드러운 260ms 퇴장) */
+.intro-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  opacity: 1;
+  transition: opacity 260ms var(--ease-out-expo);
+}
+
+.intro-splash__card {
+  transition: transform 260ms var(--ease-out-expo);
+}
+
+.intro-splash.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.intro-splash.is-leaving .intro-splash__card {
+  transform: scale(1.02);
+}
+
 /* 동작 줄이기: 이동·확대·무한 루프만 제거하고 140–150ms 제자리 투명도 전환은 유지 */
 @media (prefers-reduced-motion: reduce) {
   .bgm-bar,
@@ -471,6 +497,17 @@
       background-color 140ms ease,
       color 140ms ease,
       opacity 140ms ease;
+  }
+
+  .intro-splash {
+    transition: opacity 150ms ease;
+  }
+
+  .intro-splash__card,
+  .intro-splash.is-leaving .intro-splash__card {
+    transform: none !important;
+    scale: none !important;
+    transition: none !important;
   }
 
   .photo-lightbox__panel {

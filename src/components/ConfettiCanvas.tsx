@@ -3,6 +3,7 @@ import type { ThemeId } from '../config/partyConfig';
 
 interface ConfettiCanvasProps {
   theme: ThemeId;
+  active?: boolean;
 }
 
 interface Particle {
@@ -27,11 +28,11 @@ const THEME_PALETTES: Record<ThemeId, string[]> = {
  * 진입 시 1회성 경쾌한 컨페티 버스트를 재생하는 경량 Canvas 컴포넌트입니다.
  * prefers-reduced-motion: reduce 환경에서는 애니메이션을 실행하지 않습니다.
  */
-export function ConfettiCanvas({ theme }: ConfettiCanvasProps) {
+export function ConfettiCanvas({ theme, active = true }: ConfettiCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!active || typeof window === 'undefined') return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (reducedMotion.matches) return;
 
@@ -117,7 +118,7 @@ export function ConfettiCanvas({ theme }: ConfettiCanvasProps) {
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [theme]);
+  }, [theme, active]);
 
   return (
     <canvas

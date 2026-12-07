@@ -6,9 +6,15 @@ import { CountdownSection } from './components/CountdownSection';
 import { DetailsAndTimelineSection } from './components/DetailsAndTimelineSection';
 import { DirectionsSection } from './components/DirectionsSection';
 import { HeroSection } from './components/HeroSection';
+import { IntroSplash } from './components/IntroSplash';
 import { YearEndLetterSection } from './components/YearEndLetterSection';
 
 export function App() {
+  const hasIntroSplash = Boolean(
+    PARTY_CONFIG.INTRO_SPLASH?.enabled &&
+      PARTY_CONFIG.INTRO_SPLASH.items.some((item) => Boolean(item.src.trim())),
+  );
+  const [hasEntered, setHasEntered] = useState(!hasIntroSplash);
   const [toastText, setToastText] = useState<string>('');
   const [toastOpen, setToastOpen] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
@@ -69,18 +75,30 @@ export function App() {
     };
   }, []);
 
+  const handleEnterInvitation = useCallback(() => {
+    setHasEntered(true);
+  }, []);
+
   return (
     <div
       data-theme={PARTY_CONFIG.CURRENT_THEME}
       className="desktop-stage min-h-dvh w-full md:py-8"
     >
+      {!hasEntered && PARTY_CONFIG.INTRO_SPLASH && (
+        <IntroSplash
+          year={PARTY_CONFIG.EVENT_YEAR}
+          splash={PARTY_CONFIG.INTRO_SPLASH}
+          onEnter={handleEnterInvitation}
+        />
+      )}
+
       <div className="invite-shell relative mx-auto min-h-dvh w-full max-w-[430px] overflow-x-clip pb-24 md:min-h-0 md:rounded-[28px] md:pb-0">
         <div className="scroll-progress" aria-hidden="true">
           <div ref={progressBarRef} className="scroll-progress__bar" />
         </div>
         <BgmPlayer bgm={PARTY_CONFIG.BGM} onToast={showToast} />
 
-        <HeroSection config={PARTY_CONFIG} />
+        <HeroSection config={PARTY_CONFIG} active={hasEntered} />
 
         <main>
           <YearEndLetterSection config={PARTY_CONFIG} />

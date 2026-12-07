@@ -250,7 +250,7 @@ export function BgmPlayer({ bgm, onToast }: BgmPlayerProps) {
           aria-pressed={isPlaying}
           aria-label={isPlaying ? `${title} 일시정지` : `${title} 재생`}
           title={isPlaying ? `${title} 끄기` : `${title} 켜기`}
-          className="pointer-events-auto ease-editorial inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-[12px] font-semibold tracking-[0.06em] shadow-md backdrop-blur-md transition-all duration-200 hover:scale-[1.03] active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="pressable pointer-events-auto inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-meta font-semibold tracking-[0.04em] shadow-md backdrop-blur-md hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: 'var(--bar-bg)',
             borderColor: isPlaying ? 'var(--border-strong)' : 'var(--border-subtle)',

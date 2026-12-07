@@ -8,9 +8,10 @@ import { HonoreePortrait } from './HonoreePortrait';
 
 interface HeroSectionProps {
   config: PartyConfig;
+  active?: boolean;
 }
 
-export function HeroSection({ config }: HeroSectionProps) {
+export function HeroSection({ config, active = true }: HeroSectionProps) {
   const [heroImgFailed, setHeroImgFailed] = useState(false);
   const schedule = formatKstEventSchedule(config.EVENT_START, config.EVENT_END);
 
@@ -47,7 +48,7 @@ export function HeroSection({ config }: HeroSectionProps) {
 
   return (
     <header className="hero-atmosphere relative overflow-hidden px-5 pt-9 pb-10">
-      <ConfettiCanvas theme={config.CURRENT_THEME} />
+      <ConfettiCanvas theme={config.CURRENT_THEME} active={active} />
 
       <div className="relative z-10">
         {/* 상단 연말 비주얼: HERO_IMAGE_PATH가 비어 있으면 아르데코 세리프 연도 크레스트 자동 구성 */}

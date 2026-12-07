@@ -73,6 +73,23 @@ export interface BgmConfig {
   autoPlayOnFirstTouch?: boolean;
 }
 
+export interface IntroSplashItem {
+  src: string;
+  alt: string;
+  roleLabel?: string;
+  label?: string;
+  accent?: 'primary' | 'secondary';
+}
+
+export interface IntroSplashConfig {
+  /** true이고 items가 1개 이상일 때 초대장 진입 전 인트로 화면 표시 */
+  enabled: boolean;
+  /** 하단 진입 버튼 문구 */
+  buttonLabel: string;
+  /** 상·하 풀폭으로 배치할 오프닝 GIF 목록 */
+  items: IntroSplashItem[];
+}
+
 export interface PartyConfig {
   CURRENT_THEME: ThemeId;
   EVENT_YEAR: string;
@@ -94,6 +111,8 @@ export interface PartyConfig {
   DRESS_CODE_OR_NOTE: string;
   FEE_OR_GIFT_NOTE: string;
   HERO_IMAGE_PATH: string;
+  /** 초대장 진입 전 오프닝 GIF 인트로 화면 설정 */
+  INTRO_SPLASH?: IntroSplashConfig;
   /** 배경음악 설정 (파일이 아직 없거나 src가 비어 있으면 자동으로 숨김 처리) */
   BGM?: BgmConfig;
   HONOREES: [HonoreeProfile, HonoreeProfile];
@@ -127,6 +146,27 @@ export const PARTY_CONFIG: PartyConfig = {
   DRESS_CODE_OR_NOTE: '지참할 주류가 있다면 다들 주저말고 들고오세요 😄',
   FEE_OR_GIFT_NOTE: '',
   HERO_IMAGE_PATH: '',
+
+  INTRO_SPLASH: {
+    enabled: true,
+    buttonLabel: '초대장 열기',
+    items: [
+      {
+        src: './images/intro/intro-farewell.gif',
+        alt: '송별 주인공 김승기 주임 오프닝 GIF',
+        roleLabel: '송별 주인공',
+        label: '김승기 주임',
+        accent: 'primary',
+      },
+      {
+        src: './images/intro/intro-birthday.gif',
+        alt: '생일 주인공 이상윤 과장 오프닝 GIF',
+        roleLabel: '생일 주인공',
+        label: '이상윤 과장',
+        accent: 'secondary',
+      },
+    ],
+  },
 
   BGM: {
     src: './audio/bgm.mp3',
