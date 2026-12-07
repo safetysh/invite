@@ -46,6 +46,8 @@ export function HeroSection({ config, active = true }: HeroSectionProps) {
     }
   };
 
+  const enterClass = (step: 1 | 2 | 3 | 4) => (active ? `hero-enter hero-enter-${step}` : '');
+
   return (
     <header className="hero-atmosphere relative overflow-hidden px-5 pt-9 pb-10">
       <ConfettiCanvas theme={config.CURRENT_THEME} active={active} />
@@ -54,7 +56,7 @@ export function HeroSection({ config, active = true }: HeroSectionProps) {
         {/* 상단 연말 비주얼: HERO_IMAGE_PATH가 비어 있으면 아르데코 세리프 연도 크레스트 자동 구성 */}
         {showCustomHeroImage ? (
           <div
-            className="hero-enter hero-enter-1 mb-6 overflow-hidden rounded-2xl"
+            className={`${enterClass(1)} mb-6 overflow-hidden rounded-2xl`}
             style={{ boxShadow: 'var(--card-shadow)' }}
           >
             <img
@@ -65,13 +67,13 @@ export function HeroSection({ config, active = true }: HeroSectionProps) {
             />
           </div>
         ) : (
-          <div className="hero-enter hero-enter-1 mb-3.5">
+          <div className={`${enterClass(1)} mb-3.5`}>
             <HeroYearEndArtwork year={config.EVENT_YEAR} />
           </div>
         )}
 
         {/* 시네마틱 포스터 디스플레이 타이틀 */}
-        <div className="hero-enter hero-enter-2 text-center">
+        <div className={`${enterClass(2)} text-center`}>
           <h1
             className="font-display text-[34px] leading-[1.1] font-bold tracking-[-0.025em]"
             style={{ color: 'var(--text-primary)' }}
@@ -97,7 +99,7 @@ export function HeroSection({ config, active = true }: HeroSectionProps) {
         </div>
 
         {/* 시네마틱 2인 풀폭 포토 스테이지 (송별 주인공 & 생일 주인공 상하 배치) */}
-        <div className="hero-enter hero-enter-3 mt-5 flex flex-col gap-3.5">
+        <div className={`${enterClass(3)} mt-5 flex flex-col gap-3.5`}>
           {config.HONOREES.map((honoree) => {
             const isFarewell = honoree.kind === 'farewell';
             return (
@@ -161,7 +163,7 @@ export function HeroSection({ config, active = true }: HeroSectionProps) {
         </div>
 
         {/* 일시 · 장소 에디토리얼 헤어라인 스트립 (중첩 박스 없이 정돈) */}
-        <div className="hero-enter hero-enter-4 mt-6">
+        <div className={`${enterClass(4)} mt-6`}>
           <div className="editorial-divider" aria-hidden="true" />
           <div className="text-meta flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5 py-3.5 text-center">
             <span className="inline-flex items-center gap-1.5 font-semibold tabular-nums">

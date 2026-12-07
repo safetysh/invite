@@ -242,7 +242,7 @@ export function BgmPlayer({ bgm, onToast }: BgmPlayerProps) {
         }}
       />
 
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto flex w-full max-w-[430px] justify-end px-4 pt-[max(14px,env(safe-area-inset-top))] md:pt-11">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto flex w-full max-w-[430px] justify-end px-4 pt-[max(14px,env(safe-area-inset-top))] md:pt-5">
         <button
           ref={buttonRef}
           type="button"
@@ -250,7 +250,7 @@ export function BgmPlayer({ bgm, onToast }: BgmPlayerProps) {
           aria-pressed={isPlaying}
           aria-label={isPlaying ? `${title} 일시정지` : `${title} 재생`}
           title={isPlaying ? `${title} 끄기` : `${title} 켜기`}
-          className="pressable pointer-events-auto inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-1.5 text-meta font-semibold tracking-[0.04em] shadow-md backdrop-blur-md hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="pressable pointer-events-auto inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border px-3.5 py-2 text-meta font-semibold tracking-[0.04em] shadow-md backdrop-blur-md hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2"
           style={{
             backgroundColor: 'var(--bar-bg)',
             borderColor: isPlaying ? 'var(--border-strong)' : 'var(--border-subtle)',

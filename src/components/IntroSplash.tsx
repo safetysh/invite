@@ -65,14 +65,14 @@ export function IntroSplash({ year, splash, onEnter }: IntroSplashProps) {
       role="dialog"
       aria-modal="true"
       aria-label="초대장 오프닝"
-      className={`intro-splash desktop-stage outline-none ${isLeaving ? 'is-leaving' : ''}`}
+      className={`intro-splash desktop-stage outline-none md:py-8 ${isLeaving ? 'is-leaving' : ''}`}
       onTransitionEnd={(e) => {
         if (isLeaving && e.target === e.currentTarget && e.propertyName === 'opacity') {
           finishEnter();
         }
       }}
     >
-      <div className="intro-splash__card invite-shell hero-atmosphere relative mx-auto flex min-h-dvh w-full max-w-[430px] flex-col justify-center overflow-y-auto px-5 py-7 md:min-h-0 md:rounded-[28px]">
+      <div className="intro-splash__card invite-shell hero-atmosphere relative mx-auto my-auto flex min-h-dvh w-full max-w-[430px] flex-col justify-center px-5 py-7 md:min-h-0 md:rounded-[28px]">
         <div className="hero-enter hero-enter-1 mb-4">
           <HeroYearEndArtwork year={year} />
         </div>
@@ -144,20 +144,22 @@ export function IntroSplash({ year, splash, onEnter }: IntroSplashProps) {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={handleOpenClick}
-          className="hero-enter hero-enter-4 pressable text-body mt-5 flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 font-bold hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2"
-          style={{
-            backgroundColor: 'var(--accent-primary)',
-            color: 'var(--accent-on-primary)',
-            outlineColor: 'var(--accent-primary)',
-          }}
-        >
-          <MailOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{splash.buttonLabel || '초대장 열기'}</span>
-          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-        </button>
+        <div className="hero-enter hero-enter-4 mt-5">
+          <button
+            type="button"
+            onClick={handleOpenClick}
+            className="pressable text-body flex min-h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-5 font-bold hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-2"
+            style={{
+              backgroundColor: 'var(--accent-primary)',
+              color: 'var(--accent-on-primary)',
+              outlineColor: 'var(--accent-primary)',
+            }}
+          >
+            <MailOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>{splash.buttonLabel || '초대장 열기'}</span>
+            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </div>
   );

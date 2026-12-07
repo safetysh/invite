@@ -450,8 +450,7 @@
   inset: 0;
   z-index: 55;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  flex-direction: column;
   overflow-y: auto;
   opacity: 1;
   transition: opacity 260ms var(--ease-out-expo);
